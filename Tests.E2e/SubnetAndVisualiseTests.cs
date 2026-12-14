@@ -129,6 +129,37 @@ public class SubnetAndVisualiseTests(
         }
     }
 
+    [Fact]
+    public async Task User_Can_Zoom_And_Fit_The_Visualise_Diagram() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+
+        try {
+            await page.GotoAsync($"{_fixture.BaseUrl}/visualise/topology");
+
+            var visualise = new VisualisePom(page);
+            await visualise.AssertLoadedAsync();
+            await visualise.AssertGraphRenderedAsync();
+            await visualise.AssertZoomScaleAsync(1);
+
+            await visualise.ZoomOutButton("topology").ClickAsync();
+            await visualise.AssertZoomScaleAsync(0.8);
+
+            await visualise.ZoomInButton("topology").ClickAsync();
+            await visualise.ZoomInButton("topology").ClickAsync();
+            await visualise.AssertZoomScaleAsync(1.25);
+
+            await visualise.ZoomFitButton("topology").ClickAsync();
+            await visualise.AssertZoomScaleAsync(1);
+        }
+        catch (Exception) {
+            await DumpAsync(page);
+            throw;
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
+
     // =============================================================
     // Helpers
     // =============================================================
