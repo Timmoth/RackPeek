@@ -75,4 +75,14 @@
     }
 
     new MutationObserver(focusNewModals).observe(document.documentElement, { childList: true, subtree: true });
+
+    // Escape closes the topmost dialog the same way clicking its backdrop does.
+    document.addEventListener("keydown", e => {
+        if (e.key !== "Escape" || e.defaultPrevented) return;
+        const modals = document.querySelectorAll("[data-rpk-modal]");
+        const backdrop = modals[modals.length - 1]?.querySelector(":scope > .absolute.inset-0");
+        if (!backdrop) return;
+        e.preventDefault();
+        backdrop.click();
+    });
 })();

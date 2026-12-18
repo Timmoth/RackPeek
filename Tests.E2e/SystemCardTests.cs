@@ -287,6 +287,39 @@ public class SystemCardTests(
 
 
     [Fact]
+    public async Task Escape_closes_a_dialog_without_saving() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+        var name = $"e2e-sys-esc-{Guid.NewGuid():N}"[..15];
+
+        try {
+            await page.GotoAsync($"{_fixture.BaseUrl}/systems/list");
+
+            var list = new SystemsListPom(page);
+            await list.AddSystemAsync(name);
+
+            await page.GotoAsync($"{_fixture.BaseUrl}/resources/systems/{name}");
+
+            var card = new SystemCardPom(page);
+            await card.AssertVisibleAsync(name);
+
+            TagsPom tags = card.Tags;
+            await tags.AddButton("system").ClickAsync();
+            await Assertions.Expect(tags.Modal("system")).ToBeVisibleAsync();
+
+            await tags.ModalInput("system").FillAsync("discarded");
+            await page.Keyboard.PressAsync("Escape");
+
+            await Assertions.Expect(tags.Modal("system")).Not.ToBeVisibleAsync();
+            await Assertions.Expect(tags.Tag("system", "discarded")).Not.ToBeVisibleAsync();
+
+            await card.DeleteAsync(name);
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
+
+    [Fact]
     public async Task User_Can_Add_And_Remove_Tags_From_System_Card() {
         (IBrowserContext context, IPage page) = await CreatePageAsync();
         var name = $"e2e-ap-{Guid.NewGuid():N}"[..16];
