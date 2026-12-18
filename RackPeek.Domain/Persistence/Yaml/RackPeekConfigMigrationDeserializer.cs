@@ -5,6 +5,8 @@ using RackPeek.Domain.Resources.AccessPoints;
 using RackPeek.Domain.Resources.Desktops;
 using RackPeek.Domain.Resources.Firewalls;
 using RackPeek.Domain.Resources.Laptops;
+using RackPeek.Domain.Resources.PatchPanels;
+using RackPeek.Domain.Resources.Racks;
 using RackPeek.Domain.Resources.Routers;
 using RackPeek.Domain.Resources.Servers;
 using RackPeek.Domain.Resources.Services;
@@ -26,7 +28,8 @@ public class RackPeekConfigMigrationDeserializer : YamlMigrationDeserializer<Yam
             ConvertScalarRunsOnToList,
             ConvertNicsToPortsV3,
             AllowDiscoveryIdsV4,
-            AddServiceEndpointsV5
+            AddServiceEndpointsV5,
+            AddRackingV6
         };
 
     public RackPeekConfigMigrationDeserializer(IServiceProvider serviceProvider,
@@ -51,7 +54,9 @@ public class RackPeekConfigMigrationDeserializer : YamlMigrationDeserializer<Yam
                         { Ups.KindLabel, typeof(Ups) },
                         { Other.KindLabel, typeof(Other) },
                         { SystemResource.KindLabel, typeof(SystemResource) },
-                        { Service.KindLabel, typeof(Service) }
+                        { Service.KindLabel, typeof(Service) },
+                        { PatchPanel.KindLabel, typeof(PatchPanel) },
+                        { Rack.KindLabel, typeof(Rack) }
                     });
                 }),
             new SerializerBuilder()
@@ -213,6 +218,17 @@ public class RackPeekConfigMigrationDeserializer : YamlMigrationDeserializer<Yam
         }
 
         obj["version"] = 5;
+
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>
+    ///     v6 adds the <c>Rack</c> and <c>PatchPanel</c> resource kinds and the optional
+    ///     <c>rackPlacement</c> field any resource can carry. Both are purely additive —
+    ///     a v5 document has neither, so it only needs its version stamped.
+    /// </summary>
+    public static ValueTask AddRackingV6(IServiceProvider serviceProvider, Dictionary<object, object> obj) {
+        obj["version"] = 6;
 
         return ValueTask.CompletedTask;
     }

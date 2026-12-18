@@ -65,6 +65,14 @@ using Shared.Rcl.Commands.OtherHardware;
 using Shared.Rcl.Commands.OtherHardware.Labels;
 using Shared.Rcl.Commands.OtherHardware.Ports;
 using Shared.Rcl.Commands.OtherHardware.Rename;
+using Shared.Rcl.Commands.PatchPanels;
+using Shared.Rcl.Commands.PatchPanels.Labels;
+using Shared.Rcl.Commands.PatchPanels.Ports;
+using Shared.Rcl.Commands.PatchPanels.Rename;
+using Shared.Rcl.Commands.RackPlacements;
+using Shared.Rcl.Commands.Racks;
+using Shared.Rcl.Commands.Racks.Labels;
+using Shared.Rcl.Commands.Racks.Rename;
 using Shared.Rcl.Commands.Tags;
 using Shared.Rcl.Commands.Ups;
 using Shared.Rcl.Commands.Ups.Labels;
@@ -626,6 +634,118 @@ public static class CliBootstrap {
                     tag.AddCommand<TagRemoveCommand<RackPeek.Domain.Resources.OtherHardware.Other>>("remove")
                         .WithDescription("Remove a tag from other hardware.");
                 });
+            });
+
+            // ----------------------------
+            // Racks
+            // ----------------------------
+            config.AddBranch("rack", rack => {
+                rack.SetDescription("Manage rack enclosures that hold rack-mounted resources.");
+
+                rack.AddCommand<RackReportCommand>("summary")
+                    .WithDescription("Show a report for all racks.");
+
+                rack.AddCommand<RackAddCommand>("add").WithDescription("Add a new rack.");
+
+                rack.AddCommand<RackGetCommand>("list").WithDescription("List all racks.");
+
+                rack.AddCommand<RackGetByNameCommand>("get").WithDescription("Retrieve a rack by name.");
+
+                rack.AddCommand<RackDescribeCommand>("describe")
+                    .WithDescription("Show detailed information about a rack, including its occupants.");
+
+                rack.AddCommand<RackSetCommand>("set").WithDescription("Update properties of a rack.");
+
+                rack.AddCommand<RackDeleteCommand>("del").WithDescription("Delete a rack.");
+
+                rack.AddCommand<RackRenameCommand>("rename")
+                    .WithDescription("Rename a rack to a new name.");
+
+                rack.AddBranch("label", label => {
+                    label.SetDescription("Manage labels on a rack.");
+                    label.AddCommand<RackLabelAddCommand>("add").WithDescription("Add a label to a rack.");
+                    label.AddCommand<RackLabelRemoveCommand>("remove")
+                        .WithDescription("Remove a label from a rack.");
+                });
+
+                rack.AddBranch("tag", tag => {
+                    tag.SetDescription("Manage tags on a rack.");
+                    tag.AddCommand<TagAddCommand<RackPeek.Domain.Resources.Racks.Rack>>("add")
+                        .WithDescription("Add a tag to a rack.");
+                    tag.AddCommand<TagRemoveCommand<RackPeek.Domain.Resources.Racks.Rack>>("remove")
+                        .WithDescription("Remove a tag from a rack.");
+                });
+            });
+
+            // ----------------------------
+            // Patch panels
+            // ----------------------------
+            config.AddBranch("patchpanel", patchPanel => {
+                patchPanel.SetDescription("Manage patch panels.");
+
+                patchPanel.AddCommand<PatchPanelReportCommand>("summary")
+                    .WithDescription("Show a hardware report for all patch panels.");
+
+                patchPanel.AddCommand<PatchPanelAddCommand>("add").WithDescription("Add a new patch panel.");
+
+                patchPanel.AddCommand<PatchPanelGetCommand>("list").WithDescription("List all patch panels.");
+
+                patchPanel.AddCommand<PatchPanelGetByNameCommand>("get")
+                    .WithDescription("Retrieve a patch panel by name.");
+
+                patchPanel.AddCommand<PatchPanelDescribeCommand>("describe")
+                    .WithDescription("Show detailed information about a patch panel.");
+
+                patchPanel.AddCommand<PatchPanelSetCommand>("set")
+                    .WithDescription("Update properties of a patch panel.");
+
+                patchPanel.AddCommand<PatchPanelDeleteCommand>("del").WithDescription("Delete a patch panel.");
+
+                patchPanel.AddCommand<PatchPanelRenameCommand>("rename")
+                    .WithDescription("Rename a patch panel to a new name.");
+
+                patchPanel.AddBranch("port", port => {
+                    port.SetDescription("Manage ports on a patch panel.");
+
+                    port.AddCommand<PatchPanelPortAddCommand>("add")
+                        .WithDescription("Add a port to a patch panel.");
+
+                    port.AddCommand<PatchPanelPortUpdateCommand>("set")
+                        .WithDescription("Update a patch panel port.");
+
+                    port.AddCommand<PatchPanelPortRemoveCommand>("del")
+                        .WithDescription("Remove a port from a patch panel.");
+                });
+
+                patchPanel.AddBranch("label", label => {
+                    label.SetDescription("Manage labels on a patch panel.");
+                    label.AddCommand<PatchPanelLabelAddCommand>("add")
+                        .WithDescription("Add a label to a patch panel.");
+                    label.AddCommand<PatchPanelLabelRemoveCommand>("remove")
+                        .WithDescription("Remove a label from a patch panel.");
+                });
+
+                patchPanel.AddBranch("tag", tag => {
+                    tag.SetDescription("Manage tags on a patch panel.");
+                    tag.AddCommand<TagAddCommand<RackPeek.Domain.Resources.PatchPanels.PatchPanel>>("add")
+                        .WithDescription("Add a tag to a patch panel.");
+                    tag.AddCommand<TagRemoveCommand<RackPeek.Domain.Resources.PatchPanels.PatchPanel>>("remove")
+                        .WithDescription("Remove a tag from a patch panel.");
+                });
+            });
+
+            // ----------------------------
+            // Rack placement (any resource kind; not nested under one kind's branch
+            // because any kind can be rack-mounted, and several may share one U slot)
+            // ----------------------------
+            config.AddBranch("rackplacement", rackPlacement => {
+                rackPlacement.SetDescription("Place or remove any resource in a rack.");
+
+                rackPlacement.AddCommand<RackPlacementSetCommand>("set")
+                    .WithDescription("Place a resource in a rack at a given U position.");
+
+                rackPlacement.AddCommand<RackPlacementClearCommand>("clear")
+                    .WithDescription("Remove a resource from its rack.");
             });
 
             // ----------------------------

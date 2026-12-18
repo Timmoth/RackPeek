@@ -1,0 +1,59 @@
+# A rack with a patch panel and a switch, plus a 1U organizer slot that three
+# otherwise-unrelated small devices ride at the same time (U8). Each device is
+# still its own resource so it can be tagged, labelled and connected on its
+# own; they just happen to share a physical slot.
+version: 6
+resources:
+  - kind: Rack
+    name: lab-rack-01
+    totalU: 12
+    location: Garage
+
+  - kind: PatchPanel
+    name: patch-panel-01
+    model: Generic 24-Port Cat6
+    rackPlacement:
+      rack: lab-rack-01
+      startU: 1
+      uHeight: 1
+    ports:
+      - type: rj45
+        speed: 1
+        count: 24
+
+  - kind: Switch
+    name: core-switch-01
+    model: Generic 24-Port Gigabit
+    managed: true
+    rackPlacement:
+      rack: lab-rack-01
+      startU: 2
+      uHeight: 1
+    ports:
+      - type: rj45
+        speed: 1
+        count: 24
+
+  - kind: Other
+    name: kvm-bridge-01
+    model: Generic KVM-over-IP
+    rackPlacement:
+      rack: lab-rack-01
+      startU: 8
+      uHeight: 1
+
+  - kind: Other
+    name: rf-bridge-01
+    model: Generic Zigbee/Z-Wave USB Bridge
+    rackPlacement:
+      rack: lab-rack-01
+      startU: 8
+      uHeight: 1
+
+  - kind: Other
+    name: smarthub-bridge-01
+    model: Generic Smart-Hub USB Bridge
+    rackPlacement:
+      rack: lab-rack-01
+      startU: 8
+      uHeight: 1
