@@ -3,13 +3,14 @@ using RackPeek.Domain.Resources.SystemResources.UseCases;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Systems;
 
 public class SystemDescribeCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<SystemNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         SystemNameSettings settings,
         CancellationToken cancellationToken) {
@@ -25,9 +26,10 @@ public class SystemDescribeCommand(
         grid.AddRow("Name:", system.Name.EscapeMarkup());
         grid.AddRow("Type:", (system.Type ?? "Unknown").EscapeMarkup());
         grid.AddRow("OS:", (system.Os ?? "Unknown").EscapeMarkup());
-        grid.AddRow("Cores:", system.Cores.ToString());
-        grid.AddRow("RAM (GB):", system.RamGb.ToString());
-        grid.AddRow("Total Storage (GB):", system.TotalStorageGb.ToString());
+        grid.AddRow("IP:", (system.Ip ?? "Unknown").EscapeMarkup());
+        grid.AddRow("Cores:", system.Cores.ToString(CultureInfo.InvariantCulture));
+        grid.AddRow("RAM (GB):", system.RamGb.ToString(CultureInfo.InvariantCulture));
+        grid.AddRow("Total Storage (GB):", system.TotalStorageGb.ToString(CultureInfo.InvariantCulture));
         grid.AddRow("Runs On:", (string.Join(", ", system.RunsOn) ?? "Unknown").EscapeMarkup());
 
 

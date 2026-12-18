@@ -2,6 +2,8 @@
 @using RackPeek.Domain.UseCases.Ansible
 @inject AnsibleInventoryGeneratorUseCase InventoryUseCase
 
+<PageTitle>Ansible inventory</PageTitle>
+
 <div class="border border-zinc-800 rounded p-4 bg-zinc-900 max-w-5xl mx-auto"
      data-testid="ansible-inventory-page">
 
@@ -91,12 +93,11 @@
     <!-- Output -->
     <div>
         <div class="text-zinc-400 mb-1">Generated Inventory</div>
-        <textarea class="w-full bg-black text-emerald-400 p-3 rounded border border-zinc-800 font-mono text-sm"
+        <textarea class="w-full bg-black text-emerald-400 p-3 rounded border border-zinc-800 font-mono text-sm placeholder-zinc-600"
                   rows="18"
                   readonly
-                  data-testid="inventory-output">
-@_inventoryText
-        </textarea>
+                  placeholder="Press Generate to build the inventory from your resources."
+                  data-testid="inventory-output">@_inventoryText</textarea>
     </div>
 
 </div>
@@ -109,8 +110,7 @@
     private string _groupByLabelsRaw = "env, site";
 
     private string _globalVarsRaw =
-        @"ansible_user=ansible
-        ansible_python_interpreter=/usr/bin/python3";
+        "ansible_user=ansible\nansible_python_interpreter=/usr/bin/python3";
 
     private string _inventoryText = string.Empty;
     private List<string> _warnings = new();

@@ -70,7 +70,7 @@ public static class Fixture {
                     return JsonSerializer.Serialize(scalar.Value);
 
                 if (int.TryParse(scalar.Value, out var i))
-                    return i.ToString();
+                    return i.ToString(CultureInfo.InvariantCulture);
 
                 if (double.TryParse(scalar.Value, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
                     return d.ToString(CultureInfo.InvariantCulture);

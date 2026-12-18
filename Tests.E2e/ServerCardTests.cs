@@ -259,4 +259,42 @@ public class ServerCardTests(
             await context.CloseAsync();
         }
     }
+
+    [Fact]
+    public async Task User_Can_Turn_Ipmi_On_And_Off_From_Server_Card() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+
+        var name = $"e2e-srv-ipmi-{Guid.NewGuid():N}"[..18];
+
+        try {
+            await page.GotoAsync($"{_fixture.BaseUrl}/servers/list");
+
+            var list = new ServersListPom(page);
+            await list.AssertLoadedAsync();
+            await list.AddServerAsync(name);
+            await page.WaitForURLAsync($"**/resources/hardware/{name}");
+
+            var card = new ServerCardPom(page);
+            await card.AssertVisibleAsync(name);
+            await Assertions.Expect(card.IpmiBadge(name)).ToHaveCountAsync(0);
+
+            await card.SetIpmiAsync(name, true);
+            await Assertions.Expect(card.IpmiBadge(name)).ToBeVisibleAsync();
+
+            await page.ReloadAsync();
+            await Assertions.Expect(card.IpmiBadge(name)).ToBeVisibleAsync();
+
+            await card.SetIpmiAsync(name, false);
+            await Assertions.Expect(card.IpmiBadge(name)).ToHaveCountAsync(0);
+
+            await card.DeleteAsync(name);
+        }
+        catch (Exception) {
+            _output.WriteLine($"TEST FAILED — URL: {page.Url}");
+            throw;
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
 }

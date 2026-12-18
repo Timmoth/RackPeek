@@ -7,17 +7,17 @@ using Spectre.Console.Cli;
 namespace Shared.Rcl.Commands.Firewalls;
 
 public class FirewallSetSettings : ServerNameSettings {
-    [CommandOption("--Model")] public string Model { get; set; } = default!;
+    [CommandOption("--model|--Model <MODEL>")] public string Model { get; set; } = default!;
 
-    [CommandOption("--managed")] public bool Managed { get; set; }
+    [CommandOption("--managed")] public bool? Managed { get; set; }
 
-    [CommandOption("--poe")] public bool Poe { get; set; }
+    [CommandOption("--poe")] public bool? Poe { get; set; }
 }
 
 public class FirewallSetCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<FirewallSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         FirewallSetSettings settings,
         CancellationToken cancellationToken) {

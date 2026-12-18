@@ -3,13 +3,14 @@ using RackPeek.Domain.Resources.Routers;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Routers;
 
 public class RouterReportCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken) {
+    public override async Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         RouterHardwareReportUseCase useCase = scope.ServiceProvider.GetRequiredService<RouterHardwareReportUseCase>();
 
@@ -36,7 +37,7 @@ public class RouterReportCommand(
                 s.Model.EscapeMarkup(),
                 s.Managed ? "[green]yes[/]" : "[red]no[/]",
                 s.Poe ? "[green]yes[/]" : "[red]no[/]",
-                s.TotalPorts.ToString(),
+                s.TotalPorts.ToString(CultureInfo.InvariantCulture),
                 $"{s.MaxPortSpeedGb}G",
                 s.PortSummary.EscapeMarkup()
             );

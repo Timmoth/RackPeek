@@ -11,7 +11,7 @@ public class TagsShowSettings : CommandSettings {
 }
 
 public class TagsShowCommand(IServiceProvider serviceProvider) : AsyncCommand<TagsShowSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         TagsShowSettings settings,
         CancellationToken cancellationToken) {

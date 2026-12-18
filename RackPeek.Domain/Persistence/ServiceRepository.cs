@@ -6,19 +6,25 @@ public class ServiceRepository(IResourceCollection resources) : IServiceReposito
     public Task<int> GetCountAsync() => Task.FromResult(resources.ServiceResources.Count);
 
     public Task<int> GetIpAddressCountAsync() {
-        return Task.FromResult(resources.ServiceResources
-            .Where(i => i.Network?.Ip != null)
-            .Select(i => i.Network!.Ip)
-            .Distinct()
-            .Count());
+        // A service without its own IP uses its system's, as the service card shows.
+        var count = resources.ServiceResources
+            .Select(EffectiveIp)
+            .Where(ip => !string.IsNullOrWhiteSpace(ip))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count();
+        return Task.FromResult(count);
     }
 
-    public Task<IReadOnlyList<Service>> GetBySystemHostAsync(string systemHostName) {
-        var systemHostNameLower = systemHostName.ToLower().Trim();
-        var results = resources.ServiceResources
-            .Where(s => s.RunsOn.Select(p => p.ToLower().Equals(systemHostNameLower)).ToList().Count > 0).ToList();
-        return Task.FromResult<IReadOnlyList<Service>>(results);
+    private string? EffectiveIp(Service service) {
+        if (!string.IsNullOrWhiteSpace(service.Network?.Ip))
+            return service.Network.Ip;
+
+        return service.RunsOn.Count == 1
+            ? resources.SystemResources
+                .FirstOrDefault(s => string.Equals(s.Name, service.RunsOn[0], StringComparison.OrdinalIgnoreCase))?.Ip
+            : null;
     }
+
 
     public Task<IReadOnlyList<Service>> GetAllAsync() => Task.FromResult(resources.ServiceResources);
 

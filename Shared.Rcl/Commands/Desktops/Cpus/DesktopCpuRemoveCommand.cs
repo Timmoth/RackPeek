@@ -19,7 +19,7 @@ public class DesktopCpuRemoveSettings : CommandSettings {
 
 public class DesktopCpuRemoveCommand(IServiceProvider provider)
     : AsyncCommand<DesktopCpuRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DesktopCpuRemoveSettings settings,
         CancellationToken cancellationToken) {

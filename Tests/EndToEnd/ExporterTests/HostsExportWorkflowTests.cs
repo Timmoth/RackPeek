@@ -43,7 +43,6 @@ public class HostsExportWorkflowTests(
 
         (var output, var _) = await ExecuteAsync(
             "hosts", "export",
-            "--no-header",
             "--no-localhost"
         );
 
@@ -70,7 +69,6 @@ public class HostsExportWorkflowTests(
         (var output, var _) = await ExecuteAsync(
             "hosts", "export",
             "--domain-suffix", "home.local",
-            "--no-header",
             "--no-localhost"
         );
 
@@ -106,7 +104,6 @@ public class HostsExportWorkflowTests(
         (var output, var _) = await ExecuteAsync(
             "hosts", "export",
             "--include-tags", "prod",
-            "--no-header",
             "--no-localhost"
         );
 
@@ -134,7 +131,6 @@ public class HostsExportWorkflowTests(
 
         (var output, var _) = await ExecuteAsync(
             "hosts", "export",
-            "--no-header",
             "--no-localhost"
         );
 
@@ -161,7 +157,6 @@ public class HostsExportWorkflowTests(
 
         (var output, var _) = await ExecuteAsync(
             "hosts", "export",
-            "--no-header",
             "--no-localhost"
         );
 
@@ -185,7 +180,6 @@ public class HostsExportWorkflowTests(
 
         (var output, var _) = await ExecuteAsync(
             "hosts", "export",
-            "--no-header",
             "--no-localhost"
         );
 
@@ -211,7 +205,6 @@ public class HostsExportWorkflowTests(
 
         (var output, var _) = await ExecuteAsync(
             "hosts", "export",
-            "--no-header",
             "--no-localhost"
         );
 
@@ -238,7 +231,6 @@ public class HostsExportWorkflowTests(
 
         (var output, var _) = await ExecuteAsync(
             "hosts", "export",
-            "--no-header",
             "--no-localhost"
         );
 

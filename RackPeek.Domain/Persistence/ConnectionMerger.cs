@@ -40,11 +40,5 @@ public static class ConnectionMerger {
         $"{p.Resource}[{p.PortGroup}.{p.PortIndex}]";
 
     private static bool Touches(Connection c, PortReference port) =>
-        PortsMatch(c.A, port) || PortsMatch(c.B, port);
-
-    private static bool PortsMatch(PortReference a, PortReference b) {
-        return a.Resource.Equals(b.Resource, StringComparison.OrdinalIgnoreCase)
-               && a.PortGroup == b.PortGroup
-               && a.PortIndex == b.PortIndex;
-    }
+        c.A.Matches(port) || c.B.Matches(port);
 }

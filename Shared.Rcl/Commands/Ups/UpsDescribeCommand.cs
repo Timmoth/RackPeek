@@ -3,12 +3,13 @@ using RackPeek.Domain.Resources.UpsUnits;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Ups;
 
 public class UpsDescribeCommand(IServiceProvider provider)
     : AsyncCommand<UpsNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         UpsNameSettings settings,
         CancellationToken cancellationToken) {
@@ -23,7 +24,7 @@ public class UpsDescribeCommand(IServiceProvider provider)
 
         grid.AddRow("Name:", ups.Name.EscapeMarkup());
         grid.AddRow("Model:", (ups.Model ?? "Unknown").EscapeMarkup());
-        grid.AddRow("VA:", ups.Va?.ToString() ?? "Unknown");
+        grid.AddRow("VA:", ups.Va?.ToString(CultureInfo.InvariantCulture) ?? "Unknown");
         grid.AddRow("Ports:", ups.PortSummary.EscapeMarkup());
 
         if (ups.Labels.Count > 0)

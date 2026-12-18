@@ -3,13 +3,14 @@ using RackPeek.Domain.Resources.SystemResources.UseCases;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Systems;
 
 public class SystemGetCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
@@ -27,6 +28,7 @@ public class SystemGetCommand(
             .AddColumn("Name")
             .AddColumn("Type")
             .AddColumn("OS")
+            .AddColumn(new TableColumn("IP").NoWrap())
             .AddColumn("Cores")
             .AddColumn("RAM (GB)")
             .AddColumn("Storage (GB)")
@@ -37,9 +39,10 @@ public class SystemGetCommand(
                 s.Name.EscapeMarkup(),
                 (s.Type ?? "Unknown").EscapeMarkup(),
                 (s.Os ?? "Unknown").EscapeMarkup(),
-                s.Cores.ToString(),
-                s.RamGb.ToString(),
-                s.TotalStorageGb.ToString(),
+                (s.Ip ?? "Unknown").EscapeMarkup(),
+                s.Cores.ToString(CultureInfo.InvariantCulture),
+                s.RamGb.ToString(CultureInfo.InvariantCulture),
+                s.TotalStorageGb.ToString(CultureInfo.InvariantCulture),
                 (string.Join(", ", s.RunsOn) ?? "Unkown").EscapeMarkup()
             );
 

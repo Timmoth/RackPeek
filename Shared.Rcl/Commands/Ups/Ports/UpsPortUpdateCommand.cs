@@ -27,13 +27,13 @@ public class UpsPortUpdateSettings : UpsNameSettings {
 
 public class UpsPortUpdateCommand(IServiceProvider sp)
     : AsyncCommand<UpsPortUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, UpsPortUpdateSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, UpsPortUpdateSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IUpdatePortUseCase<UpsUnit> useCase = scope.ServiceProvider.GetRequiredService<IUpdatePortUseCase<UpsUnit>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Index, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port #{s.Index} updated on UPS '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port #{settings.Index} updated on UPS '{settings.Name}'.[/]");
         return 0;
     }
 }

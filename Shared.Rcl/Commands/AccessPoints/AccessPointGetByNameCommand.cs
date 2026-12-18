@@ -3,13 +3,14 @@ using RackPeek.Domain.Resources.AccessPoints;
 using RackPeek.Domain.UseCases;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.AccessPoints;
 
 public class AccessPointGetByNameCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<AccessPointNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         AccessPointNameSettings settings,
         CancellationToken cancellationToken) {
@@ -20,7 +21,7 @@ public class AccessPointGetByNameCommand(
         AccessPoint ap = await useCase.ExecuteAsync(settings.Name);
 
         AnsiConsole.MarkupLine(
-            $"[green]{ap.Name}[/]  Model: {ap.Model ?? "Unknown"}, Speed: {ap.Speed?.ToString() ?? "Unknown"}Gbps");
+            $"[green]{ap.Name}[/]  Model: {ap.Model ?? "Unknown"}, Speed: {ap.Speed?.ToString(CultureInfo.InvariantCulture) ?? "Unknown"}Gbps");
 
         return 0;
     }

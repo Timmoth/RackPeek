@@ -3,7 +3,7 @@
 @using RackPeek.Domain.Resources.SystemResources
 @inject IResourceCollection Repo
 
-<div class="text-sm text-zinc-300 flex items-stretch gap-3">
+<nav aria-label="Breadcrumb" class="px-6 pt-6 text-sm text-zinc-300 flex items-stretch gap-3" data-testid="resource-breadcrumb">
     @for (var i = 0; i < Levels.Count; i++)
     {
         if (i > 0)
@@ -15,7 +15,7 @@
             <CrumbLevel Items="Levels[i]"/>
         </div>
     }
-</div>
+</nav>
 
 @code {
     [Parameter] [EditorRequired] public ResourceType ResourceType { get; set; }
@@ -34,9 +34,16 @@
         switch (ResourceType)
         {
             case ResourceType.Hardware:
+                AddLevel(new Breadcrumb("Hardware", "", "hardware/tree"));
+                if (!string.IsNullOrWhiteSpace(Kind))
+                {
+                    var plural = Resource.KindToPlural(Kind);
+                    AddLevel(new Breadcrumb(HumanisePlural(plural), "", $"{Uri.EscapeDataString(plural)}/list"));
+                }
+
                 AddLevel(new Breadcrumb(
                     ResourceName,
-                    Humanise(Kind),
+                    "",
                     Resource.GetResourceUrl("hardware", ResourceName)));
                 break;
 
@@ -82,6 +89,14 @@
     ///     Kinds and types are stored lower-case. Title-case them for display, keeping
     ///     the initialisms that would look wrong that way.
     /// </summary>
+    private static string HumanisePlural(string plural) =>
+        plural.ToLowerInvariant() switch
+        {
+            "accesspoints" => "Access points",
+            "ups" => "UPS",
+            _ => char.ToUpperInvariant(plural[0]) + plural[1..]
+        };
+
     private static string Humanise(string value)
     {
         if (string.IsNullOrWhiteSpace(value))

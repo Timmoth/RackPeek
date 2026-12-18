@@ -1,6 +1,6 @@
 [![RackPeek](./assets/rackpeek_banner_thin.png)](https://timmoth.github.io/RackPeek/)
 
-![Version](https://img.shields.io/badge/Version-2.3.0-2ea44f) ![Status](https://img.shields.io/badge/Status-Stable-success)
+![Version](https://img.shields.io/badge/Version-2.4.0-2ea44f) ![Status](https://img.shields.io/badge/Status-Stable-success)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Us-7289DA?logo=discord&logoColor=white)](https://discord.gg/egXRPdesee)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Try%20RackPeek%20Online-2ea44f?logo=githubpages&logoColor=white)](https://timmoth.github.io/RackPeek/)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-rackpeek-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/aptacode/rackpeek/)
@@ -20,7 +20,9 @@ docker run -d \
   aptacode/rackpeek:latest
 ```
 
-Open [http://localhost:8080](http://localhost:8080). RackPeek stores its inventory in `config.yaml` inside the volume. For bind mounts, the host directory must be writable by container user `1654`; add `:Z` on SELinux systems.
+Open [http://localhost:8080](http://localhost:8080). RackPeek stores its inventory in `config.yaml` inside the volume. For bind mounts, give the container user write access to the host directory. The default UID is `1654`. You can also [run as the directory owner](https://timmoth.github.io/RackPeek/docs/install-guide). Add `:Z` on SELinux systems.
+
+To copy an existing server, run `docker exec rackpeek rpk servers clone srv01 srv02` with your source and destination names. Review the copy’s network settings before using it for another machine.
 
 ## Mobile app
 

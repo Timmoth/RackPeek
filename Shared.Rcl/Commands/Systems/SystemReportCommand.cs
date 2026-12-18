@@ -2,13 +2,14 @@ using Microsoft.Extensions.DependencyInjection;
 using RackPeek.Domain.Resources.SystemResources.UseCases;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Systems;
 
 public class SystemReportCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken) {
+    public override async Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         SystemReportUseCase useCase = scope.ServiceProvider.GetRequiredService<SystemReportUseCase>();
 
@@ -24,6 +25,7 @@ public class SystemReportCommand(
             .AddColumn("Name")
             .AddColumn("Type")
             .AddColumn("OS")
+            .AddColumn(new TableColumn("IP").NoWrap())
             .AddColumn("Cores")
             .AddColumn("RAM (GB)")
             .AddColumn("Storage (GB)")
@@ -34,9 +36,10 @@ public class SystemReportCommand(
                 s.Name,
                 s.Type ?? "Unknown",
                 s.Os ?? "Unknown",
-                s.Cores.ToString(),
-                s.RamGb.ToString(),
-                s.TotalStorageGb.ToString(),
+                s.Ip ?? "Unknown",
+                s.Cores.ToString(CultureInfo.InvariantCulture),
+                s.RamGb.ToString(CultureInfo.InvariantCulture),
+                s.TotalStorageGb.ToString(CultureInfo.InvariantCulture),
                 string.Join(", ", s.RunsOn) ?? "Unknown"
             );
 

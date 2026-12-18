@@ -11,7 +11,7 @@ public class SystemLabelRemoveSettings : SystemNameSettings {
 }
 
 public class SystemLabelRemoveCommand(IServiceProvider serviceProvider) : AsyncCommand<SystemLabelRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, SystemLabelRemoveSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, SystemLabelRemoveSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IRemoveLabelUseCase<SystemResource> useCase =

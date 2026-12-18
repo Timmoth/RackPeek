@@ -2,6 +2,8 @@
 @using RackPeek.Domain.UseCases.Hosts
 @inject HostsFileExportUseCase HostsUseCase
 
+<PageTitle>Hosts file export</PageTitle>
+
 <div class="border border-zinc-800 rounded p-4 bg-zinc-900 max-w-5xl mx-auto"
      data-testid="hosts-export-page">
 
@@ -75,12 +77,11 @@
     <!-- Output -->
     <div>
         <div class="text-zinc-400 mb-1">Generated Hosts File</div>
-        <textarea class="w-full bg-black text-emerald-400 p-3 rounded border border-zinc-800 font-mono text-sm"
+        <textarea class="w-full bg-black text-emerald-400 p-3 rounded border border-zinc-800 font-mono text-sm placeholder-zinc-600"
                   rows="18"
                   readonly
-                  data-testid="hosts-output">
-@_hostsText
-        </textarea>
+                  placeholder="Press Generate to build the hosts file from your resources."
+                  data-testid="hosts-output">@_hostsText</textarea>
     </div>
 
 </div>

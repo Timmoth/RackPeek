@@ -12,7 +12,7 @@ public class SystemDriveRemoveSettings : SystemNameSettings {
 
 public class SystemDriveRemoveCommand(IServiceProvider serviceProvider)
     : AsyncCommand<SystemDriveRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         SystemDriveRemoveSettings settings,
         CancellationToken cancellationToken) {

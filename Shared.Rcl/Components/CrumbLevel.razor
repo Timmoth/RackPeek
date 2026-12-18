@@ -8,9 +8,12 @@
             <a class="hover:text-white transition-colors flex items-center gap-1"
                href="@Items[0].Href">
                 <span>@Items[0].Label</span>
-                <span class="text-xxs text-zinc-400">
-                    (@Items[0].Description)
-                </span>
+                @if (!string.IsNullOrWhiteSpace(Items[0].Description))
+                {
+                    <span class="text-xxs text-zinc-400">
+                        (@Items[0].Description)
+                    </span>
+                }
             </a>
         </div>
     }
@@ -30,9 +33,12 @@
                     <a class="hover:text-white transition-colors flex items-center gap-1"
                        href="@crumb.Href">
                         <span>@crumb.Label</span>
-                        <span class="text-xs text-zinc-400">
-                            (@crumb.Description)
-                        </span>
+                        @if (!string.IsNullOrWhiteSpace(crumb.Description))
+                        {
+                            <span class="text-xs text-zinc-400">
+                                (@crumb.Description)
+                            </span>
+                        }
                     </a>
                 </div>
             }

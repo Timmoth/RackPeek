@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "RackPeek version (e.g. v2.3.0)"
+        description: "RackPeek version (e.g. v2.4.0)"
         required: true
-        default: "v2.3.0"
+        default: "v2.4.0"
 
 permissions:
   contents: read
@@ -33,16 +33,14 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Validate version input
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${{ github.event.inputs.version }}"
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-
-          # Require v-prefixed semver like v1.2.3
-          if ! echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "Invalid version: $VERSION"
-            echo "Expected format: vMAJOR.MINOR.PATCH (e.g. v1.0.0)"
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a version such as v2.4.0"
             exit 1
           fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Build and push release image (multi-arch)
         uses: docker/build-push-action@v5

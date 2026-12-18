@@ -15,9 +15,6 @@
     <!-- Header -->
     <div class="flex items-center justify-between mb-6">
         <div class="space-y-1">
-            <div class="text-xs text-zinc-500 uppercase tracking-wider">
-                Knowledge Base
-            </div>
             <h1 class="text-lg text-zinc-100">
                 Docs
                 @if (!string.IsNullOrWhiteSpace(_activeTitle))
@@ -205,7 +202,13 @@
         if (!string.IsNullOrWhiteSpace(fragment))
         {
             var anchor = fragment.TrimStart('#');
-            await JS.InvokeVoidAsync("scrollToAnchor", anchor);
+            try
+            {
+                await JS.InvokeVoidAsync("scrollToAnchor", anchor);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
         }
     }
 
@@ -223,7 +226,6 @@
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Select(x => x.Replace('\\', '/').Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
                 .ToList();
         }
         catch
@@ -243,7 +245,8 @@
             return _docsIndex;
 
         return _docsIndex.Where(x =>
-            x.Contains(_filter, StringComparison.OrdinalIgnoreCase));
+            x.Contains(_filter, StringComparison.OrdinalIgnoreCase)
+            || DisplayName(x).Contains(_filter, StringComparison.OrdinalIgnoreCase));
     }
 
     private static string ToRouteSlug(string path)
@@ -259,9 +262,20 @@
         if (p.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
             p = p[..^3];
 
-        return p.Split('/', StringSplitOptions.RemoveEmptyEntries)
-            .LastOrDefault() ?? p;
+        var slug = p.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? p;
+        var words = slug.Split('-', StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => Acronyms.Contains(w) ? w.ToUpperInvariant() : w)
+            .ToArray();
+
+        if (words.Length == 0)
+            return slug;
+
+        words[0] = char.ToUpperInvariant(words[0][0]) + words[0][1..];
+        return string.Join(' ', words);
     }
+
+    private static readonly HashSet<string> Acronyms =
+        new(StringComparer.OrdinalIgnoreCase) { "api", "cli", "mcp", "ssh", "yaml", "ip" };
 
     private static string Sanitize(string value)
     {

@@ -8,7 +8,7 @@ namespace Shared.Rcl.Commands.Switches;
 public class SwitchGetByNameCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<SwitchNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         SwitchNameSettings settings,
         CancellationToken cancellationToken) {

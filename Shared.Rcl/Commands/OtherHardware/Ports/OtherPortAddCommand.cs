@@ -23,13 +23,13 @@ public class OtherPortAddSettings : OtherNameSettings {
 
 public class OtherPortAddCommand(IServiceProvider sp)
     : AsyncCommand<OtherPortAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, OtherPortAddSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, OtherPortAddSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IAddPortUseCase<Other> useCase = scope.ServiceProvider.GetRequiredService<IAddPortUseCase<Other>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port added to other hardware '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port added to other hardware '{settings.Name}'.[/]");
         return 0;
     }
 }

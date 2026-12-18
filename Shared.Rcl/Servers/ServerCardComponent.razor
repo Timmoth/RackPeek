@@ -44,26 +44,52 @@
 
             <div class="flex items-center gap-2">
 
-                <button
-                    data-testid="rename-server-button"
-                    class="text-xs text-blue-400 hover:text-blue-300 transition"
-                    @onclick="OpenRename">
-                    Rename
-                </button>
+                @if (_isEditing)
+                {
+                    <button
+                        data-testid="save-server-button"
+                        class="text-xs text-emerald-400 hover:text-emerald-300 transition"
+                        @onclick="SaveEdit">
+                        Save
+                    </button>
 
-                <button
-                    data-testid="clone-server-button"
-                    class="text-xs text-emerald-400 hover:text-emerald-300 transition"
-                    @onclick="OpenClone">
-                    Clone
-                </button>
+                    <button
+                        data-testid="cancel-server-button"
+                        class="text-xs text-zinc-500 hover:text-zinc-300 transition"
+                        @onclick="CancelEdit">
+                        Cancel
+                    </button>
+                }
+                else
+                {
+                    <button
+                        data-testid="edit-server-button"
+                        class="text-xs text-zinc-400 hover:text-zinc-200 transition"
+                        @onclick="BeginEdit">
+                        Edit
+                    </button>
 
-                <button
-                    data-testid="delete-server-button"
-                    class="text-xs text-red-400 hover:text-red-300 transition"
-                    @onclick="ConfirmDelete">
-                    Delete
-                </button>
+                    <button
+                        data-testid="rename-server-button"
+                        class="text-xs text-blue-400 hover:text-blue-300 transition"
+                        @onclick="OpenRename">
+                        Rename
+                    </button>
+
+                    <button
+                        data-testid="clone-server-button"
+                        class="text-xs text-emerald-400 hover:text-emerald-300 transition"
+                        @onclick="OpenClone">
+                        Clone
+                    </button>
+
+                    <button
+                        data-testid="delete-server-button"
+                        class="text-xs text-red-400 hover:text-red-300 transition"
+                        @onclick="ConfirmDelete">
+                        Delete
+                    </button>
+                }
 
             </div>
         </div>
@@ -204,6 +230,30 @@
             }
         </div>
 
+        <div data-testid="server-features-section">
+            <div class="text-zinc-400 mb-1">Features</div>
+            @if (_isEditing)
+            {
+                <label class="flex items-center gap-2 text-zinc-300">
+                    <input type="checkbox"
+                           data-testid="server-ipmi-checkbox"
+                           @bind="_editIpmi"/>
+                    IPMI
+                </label>
+            }
+            else if (Server.Ipmi == true)
+            {
+                <span class="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-300"
+                      data-testid="server-ipmi-badge">
+                    IPMI
+                </span>
+            }
+            else
+            {
+                <span class="text-xs text-zinc-600">None</span>
+            }
+        </div>
+
         <ResourceTagEditor Resource="Server"
                            TestIdPrefix="server"/>
 
@@ -308,6 +358,28 @@
 @code {
     [Parameter] [EditorRequired] public Server Server { get; set; } = default!;
 
+    #region Edit
+
+    private bool _isEditing;
+    private bool _editIpmi;
+
+    private void BeginEdit()
+    {
+        _editIpmi = Server.Ipmi == true;
+        _isEditing = true;
+    }
+
+    private void CancelEdit() => _isEditing = false;
+
+    private async Task SaveEdit()
+    {
+        _isEditing = false;
+        await UpdateUseCase.ExecuteAsync(Server.Name, ipmi: _editIpmi);
+        Server = await GetByNameUseCase.ExecuteAsync(Server.Name);
+    }
+
+    #endregion
+
     #region RAM
 
     private bool _isRamModalOpen;
@@ -408,14 +480,12 @@
         }
 
         Server = await GetByNameUseCase.ExecuteAsync(Server.Name);
-        StateHasChanged();
     }
 
     async Task HandleDriveDelete(Drive drive)
     {
         await RemoveDriveUseCase.ExecuteAsync(Server.Name, _editingDriveIndex);
         Server = await GetByNameUseCase.ExecuteAsync(Server.Name);
-        StateHasChanged();
     }
 
     #endregion

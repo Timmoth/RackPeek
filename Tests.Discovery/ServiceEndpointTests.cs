@@ -73,6 +73,17 @@ public class ServiceEndpointTests {
         // On an uncurated port this is the only thing that can answer.
         Assert.Equal(expected, Svc(Net(9999, protocol)).BrowsableUrl());
 
+    [Theory]
+    [InlineData("javascript:void(0)")]
+    [InlineData("data:text/plain,example")]
+    [InlineData("not a URL")]
+    public void Non_web_addresses_remain_text_only(string url) {
+        Service service = Svc(Net(8080, url: url));
+
+        Assert.Null(service.BrowsableUrl());
+        Assert.Equal(url, service.NetworkString());
+    }
+
     [Fact]
     public void A_url_someone_typed_always_wins() {
         Service service = Svc(Net(22, "TCP", url: "https://git.example.com/"));

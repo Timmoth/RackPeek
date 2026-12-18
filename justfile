@@ -126,7 +126,7 @@ run-docker: _check-dotnet
 [doc("Use the locally built CLI")]
 [group("run")]
 rpk *args: _check-dotnet
-    ./RackPeek/bin/Debug/net10.0/RackPeek {{ args }}
+    ./RackPeek/bin/Debug/net11.0/RackPeek {{ args }}
 
 # ─── Utility ────────────────────────────────────────────────────────────────
 

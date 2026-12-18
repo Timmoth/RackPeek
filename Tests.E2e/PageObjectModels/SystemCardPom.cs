@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using System.Globalization;
 
 namespace Tests.E2e.PageObjectModels;
 
@@ -124,7 +125,7 @@ public class SystemCardPom(IPage page) {
             Value = type
         });
 
-        await DriveSizeInput.FillAsync(size.ToString());
+        await DriveSizeInput.FillAsync(size.ToString(CultureInfo.InvariantCulture));
 
         await DriveSubmitButton.ClickAsync();
 

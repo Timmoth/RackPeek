@@ -2,11 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using RackPeek.Domain.Persistence;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Tags;
 
 public class TagsListCommand(IServiceProvider serviceProvider) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
@@ -26,7 +27,7 @@ public class TagsListCommand(IServiceProvider serviceProvider) : AsyncCommand {
             .AddColumn(new TableColumn("Count").RightAligned());
 
         foreach ((var tag, var count) in tags.OrderByDescending(t => t.Value).ThenBy(t => t.Key))
-            table.AddRow(tag.EscapeMarkup(), count.ToString());
+            table.AddRow(tag.EscapeMarkup(), count.ToString(CultureInfo.InvariantCulture));
 
         AnsiConsole.Write(table);
         return 0;

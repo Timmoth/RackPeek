@@ -6,7 +6,7 @@ using Spectre.Console.Cli;
 namespace Shared.Rcl.Commands.Graph;
 
 public class GraphLogicalCommand(IServiceProvider serviceProvider) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
@@ -14,7 +14,7 @@ public class GraphLogicalCommand(IServiceProvider serviceProvider) : AsyncComman
             scope.ServiceProvider.GetRequiredService<BuildLogicalGraphUseCase>();
 
         RackPeek.Domain.Graph.Graph graph = await useCase.ExecuteAsync();
-        var mermaid = new MermaidSerialiser().Serialise(graph);
+        var mermaid = MermaidSerialiser.Serialise(graph);
 
         System.Console.Out.Write(mermaid);
         return 0;

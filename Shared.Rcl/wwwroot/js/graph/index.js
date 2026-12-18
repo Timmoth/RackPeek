@@ -3,7 +3,9 @@
 // Public API (called from Blazor via JSInterop):
 //   window.rackpeekGraph.render(elementId, mermaidSource)
 //     – Wipes the target element, runs Mermaid on the source, and inserts
-//       the resulting SVG with pan/zoom enabled.
+//       the resulting SVG. If the host has data-rpk-zoomable="true", pan/zoom
+//       is enabled (wheel / pinch to zoom, drag to pan, double-click to reset).
+//   window.rackpeekGraph.zoomIn(elementId) / zoomOut(elementId) / resetView(elementId)
 //
 // Assumes Mermaid is already loaded globally (via <script src="mermaid.min.js">).
 // The ELK layout plugin is loaded lazily on first render.
@@ -79,6 +81,7 @@
     }
 
     async function render(elementId, source) {
+        disablePanZoom(elementId);
         const host = document.getElementById(elementId);
         if (host) host.innerHTML = "";
 
@@ -145,6 +148,179 @@
         }
 
         if (result.bindFunctions) result.bindFunctions(stillLive);
+
+        if (svgEl && stillLive.dataset.rpkZoomable === "true") {
+            enablePanZoom(stillLive, svgEl);
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Pan / zoom
+    // ---------------------------------------------------------------
+    //
+    // The SVG is sized to fit its host (viewBox + preserveAspectRatio),
+    // so scale 1 / translate 0 is "fit to view". Zooming applies a CSS
+    // transform on the <svg> element only — the viewBox is untouched and
+    // buildExportSvg strips the inline style, so exports are unaffected.
+
+    const MIN_SCALE = 0.1;
+    const MAX_SCALE = 10;
+    const BUTTON_ZOOM_STEP = 1.25;
+    const WHEEL_ZOOM_SENSITIVITY = 0.0015;
+    const DRAG_THRESHOLD_PX = 4;
+
+    const _panZoomStates = new Map();
+
+    function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+    }
+
+    function applyTransform(state) {
+        state.svg.style.transformOrigin = "0 0";
+        state.svg.style.transform =
+            `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+    }
+
+    function zoomAt(state, factor, clientX, clientY) {
+        const rect = state.host.getBoundingClientRect();
+        const cx = clientX - rect.left;
+        const cy = clientY - rect.top;
+
+        const nextScale = clamp(state.scale * factor, MIN_SCALE, MAX_SCALE);
+        const ratio = nextScale / state.scale;
+
+        // Keep the point under the cursor stationary while scaling.
+        state.tx = cx - (cx - state.tx) * ratio;
+        state.ty = cy - (cy - state.ty) * ratio;
+        state.scale = nextScale;
+        applyTransform(state);
+    }
+
+    function zoomAtCentre(state, factor) {
+        const rect = state.host.getBoundingClientRect();
+        zoomAt(state, factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function disablePanZoom(elementId) {
+        const state = _panZoomStates.get(elementId);
+        if (!state) return;
+        state.abort.abort();
+        _panZoomStates.delete(elementId);
+    }
+
+    function enablePanZoom(host, svg) {
+        disablePanZoom(host.id);
+
+        const abort = new AbortController();
+        const opts = { signal: abort.signal };
+        const state = { host, svg, abort, scale: 1, tx: 0, ty: 0 };
+        _panZoomStates.set(host.id, state);
+        applyTransform(state);
+
+        const pointers = new Map();
+        let dragStart = null;
+        let pinchStart = null;
+        let suppressClick = false;
+
+        host.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            // deltaMode 1 = lines (Firefox mouse wheel); normalise to pixels.
+            const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+            zoomAt(state, Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY), e.clientX, e.clientY);
+        }, { passive: false, signal: abort.signal });
+
+        host.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            host.setPointerCapture(e.pointerId);
+
+            if (pointers.size === 1) {
+                dragStart = { x: e.clientX, y: e.clientY, tx: state.tx, ty: state.ty, moved: false };
+                pinchStart = null;
+            } else if (pointers.size === 2) {
+                const [a, b] = [...pointers.values()];
+                pinchStart = {
+                    distance: Math.hypot(a.x - b.x, a.y - b.y),
+                    scale: state.scale
+                };
+                dragStart = null;
+            }
+        }, opts);
+
+        host.addEventListener("pointermove", (e) => {
+            if (!pointers.has(e.pointerId)) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pinchStart && pointers.size === 2) {
+                const [a, b] = [...pointers.values()];
+                const distance = Math.hypot(a.x - b.x, a.y - b.y);
+                if (pinchStart.distance > 0) {
+                    const target = pinchStart.scale * (distance / pinchStart.distance);
+                    zoomAt(state, target / state.scale, (a.x + b.x) / 2, (a.y + b.y) / 2);
+                }
+                return;
+            }
+
+            if (!dragStart) return;
+            const dx = e.clientX - dragStart.x;
+            const dy = e.clientY - dragStart.y;
+            if (!dragStart.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+
+            dragStart.moved = true;
+            host.classList.add("cursor-grabbing");
+            state.tx = dragStart.tx + dx;
+            state.ty = dragStart.ty + dy;
+            applyTransform(state);
+        }, opts);
+
+        const endPointer = (e) => {
+            if (!pointers.has(e.pointerId)) return;
+            pointers.delete(e.pointerId);
+            if (host.hasPointerCapture(e.pointerId)) host.releasePointerCapture(e.pointerId);
+
+            if (dragStart && dragStart.moved) suppressClick = true;
+            host.classList.remove("cursor-grabbing");
+
+            if (pointers.size === 1) {
+                // Lifting one finger of a pinch: continue as a drag from here.
+                const [p] = [...pointers.values()];
+                dragStart = { x: p.x, y: p.y, tx: state.tx, ty: state.ty, moved: true };
+            } else {
+                dragStart = null;
+            }
+            pinchStart = null;
+        };
+        host.addEventListener("pointerup", endPointer, opts);
+        host.addEventListener("pointercancel", endPointer, opts);
+
+        // A drag must not activate node links bound by Mermaid.
+        host.addEventListener("click", (e) => {
+            if (!suppressClick) return;
+            suppressClick = false;
+            e.preventDefault();
+            e.stopPropagation();
+        }, { capture: true, signal: abort.signal });
+
+        host.addEventListener("dblclick", () => resetView(host.id), opts);
+    }
+
+    function zoomIn(elementId) {
+        const state = _panZoomStates.get(elementId);
+        if (state) zoomAtCentre(state, BUTTON_ZOOM_STEP);
+    }
+
+    function zoomOut(elementId) {
+        const state = _panZoomStates.get(elementId);
+        if (state) zoomAtCentre(state, 1 / BUTTON_ZOOM_STEP);
+    }
+
+    function resetView(elementId) {
+        const state = _panZoomStates.get(elementId);
+        if (!state) return;
+        state.scale = 1;
+        state.tx = 0;
+        state.ty = 0;
+        applyTransform(state);
     }
 
     function waitForIdle() {
@@ -384,5 +560,7 @@
         });
     }
 
-    window.rackpeekGraph = { render, downloadSvg, downloadPng, downloadText };
+    window.rackpeekGraph = {
+        render, downloadSvg, downloadPng, downloadText, zoomIn, zoomOut, resetView
+    };
 })();

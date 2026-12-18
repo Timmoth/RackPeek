@@ -4,29 +4,25 @@
 
 <PageTitle>Hardware</PageTitle>
 
-<h1 class="text-lg text-zinc-100"
-    data-testid="hardware-page-title">
-    Hardware
-</h1>
-
-
-
 <div class="min-h-screen bg-zinc-950 text-zinc-200 font-mono p-6"
      data-testid="hardware-page-root">
 
-    <!-- Secondary Navigation -->
-    <nav class="space-x-6 text-sm mb-4"
-         data-testid="hardware-subnav">
+    <h1 class="text-lg text-zinc-100 mb-4"
+        data-testid="hardware-page-title">
+        Hardware
+    </h1>
 
-        <NavLink href="servers/list" data-testid="nav-servers">Servers</NavLink>
-        <NavLink href="switches/list" data-testid="nav-switches">Switches</NavLink>
-        <NavLink href="firewalls/list" data-testid="nav-firewalls">Firewalls</NavLink>
-        <NavLink href="routers/list" data-testid="nav-routers">Routers</NavLink>
-        <NavLink href="accesspoints/list" data-testid="nav-accesspoints">AccessPoints</NavLink>
-        <NavLink href="ups/list" data-testid="nav-ups">Ups</NavLink>
-        <NavLink href="desktops/list" data-testid="nav-desktops">Desktops</NavLink>
-        <NavLink href="laptops/list" data-testid="nav-laptops">Laptops</NavLink>
-        <NavLink href="other/list" data-testid="nav-other">Other</NavLink>
+    <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm mb-6"
+         data-testid="hardware-subnav">
+        @foreach (var kind in _kinds)
+        {
+            var count = CountOf(kind.Kind);
+            <NavLink href="@kind.Href"
+                     class="@(count == 0 ? "text-zinc-600 hover:text-emerald-400" : "text-zinc-200 hover:text-emerald-400")"
+                     data-testid="@($"nav-{kind.TestId}")">
+                @kind.Label <span class="text-zinc-500">@count</span>
+            </NavLink>
+        }
     </nav>
 
     @if (_tree is null)
@@ -40,7 +36,7 @@
     {
         <div class="text-zinc-500"
              data-testid="hardware-empty">
-            no resources found
+            No hardware yet. Pick a kind above to add your first.
         </div>
     }
     else
@@ -48,8 +44,8 @@
         <div data-testid="hardware-tree">
 
             @foreach (var group in _tree
-                              .OrderByDescending(h => h.Systems.Count)
-                              .ThenBy(h => h.Kind)
+                              .OrderBy(h => KindOrder(h.Kind))
+                              .ThenByDescending(h => h.Systems.Count)
                               .ThenBy(h => h.HardwareName)
                               .GroupBy(h => h.Kind))
             {
@@ -59,7 +55,7 @@
                     <!-- Hardware Kind Header -->
                     <div class="text-xs text-zinc-500 uppercase tracking-wider mb-3"
                          data-testid=@($"hardware-group-title-{group.Key}")>
-                        @group.Key
+                        @LabelOf(group.Key) <span class="text-zinc-600">@group.Count()</span>
                     </div>
 
                     <ul class="space-y-4">
@@ -97,7 +93,7 @@
                                                     data-testid=@($"system-link-{system.SystemName}")>
 
                                                     <div class="text-zinc-300 hover:text-emerald-300">
-                                                        └─ @system.SystemName
+                                                        └─ @system.SystemName <span class="text-xs text-zinc-600">system</span>
                                                     </div>
 
                                                 </NavLink>
@@ -135,7 +131,34 @@
 </div>
 
 @code {
+    private sealed record KindLink(string Kind, string Label, string Href, string TestId);
+
+    private static readonly KindLink[] _kinds =
+    [
+        new("Server", "Servers", "servers/list", "servers"),
+        new("Switch", "Switches", "switches/list", "switches"),
+        new("Firewall", "Firewalls", "firewalls/list", "firewalls"),
+        new("Router", "Routers", "routers/list", "routers"),
+        new("Accesspoint", "Access points", "accesspoints/list", "accesspoints"),
+        new("Ups", "UPS", "ups/list", "ups"),
+        new("Desktop", "Desktops", "desktops/list", "desktops"),
+        new("Laptop", "Laptops", "laptops/list", "laptops"),
+        new("Other", "Other", "other/list", "other")
+    ];
+
     private List<HardwareTree>? _tree;
+
+    private int CountOf(string kind) =>
+        _tree?.Count(h => string.Equals(h.Kind, kind, StringComparison.OrdinalIgnoreCase)) ?? 0;
+
+    private static int KindOrder(string kind)
+    {
+        var index = Array.FindIndex(_kinds, k => string.Equals(k.Kind, kind, StringComparison.OrdinalIgnoreCase));
+        return index < 0 ? _kinds.Length : index;
+    }
+
+    private static string LabelOf(string kind) =>
+        _kinds.FirstOrDefault(k => string.Equals(k.Kind, kind, StringComparison.OrdinalIgnoreCase))?.Label ?? kind;
 
     protected override async Task OnInitializedAsync()
     {

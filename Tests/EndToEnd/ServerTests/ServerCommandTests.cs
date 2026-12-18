@@ -59,13 +59,12 @@ public class ServerCommandTests(TempYamlCliFixture fs, ITestOutputHelper outputH
     [Fact]
     public async Task rename_updates_dependants() {
         await ExecuteAsync("servers", "add", "srv01");
-        await ExecuteAsync("systems", "add", "sys01", "--runs-on", "srv01");
+        await ExecuteAsync("systems", "add", "sys01");
+        await ExecuteAsync("systems", "set", "sys01", "--runs-on", "srv01");
 
-        (var output, var yaml) = await ExecuteAsync("servers", "rename", "srv01", "srv01-updated");
+        (_, var yaml) = await ExecuteAsync("servers", "rename", "srv01", "srv01-updated");
 
-        (_, yaml) = await ExecuteAsync("systems", "get", "sys01");
-
-        Assert.Contains("srv01-updated", yaml);
-        Assert.DoesNotContain("srv01\n", yaml);
+        Assert.Contains("  runsOn:\n  - srv01-updated\n", yaml);
+        Assert.DoesNotContain("- srv01\n", yaml);
     }
 }

@@ -98,7 +98,15 @@ If you see:
 Access to the path '/app/config/config.yaml' is denied.
 ```
 
-Fix ownership — RackPeek runs as UID/GID **1654:1654** inside the container:
+RackPeek defaults to UID/GID **1654:1654**. To use the existing directory owner, set `user` alongside `volumes` on the Compose service. Replace the example IDs with the numeric UID and GID that have write access to the directory and its files.
+
+```yaml
+user: "1000:100"
+volumes:
+  - /path/on/host/rackpeek:/app/config
+```
+
+If you also mount a tmpfs at `/app/tmp`, set its `uid` and `gid` to match. Alternatively, for a dedicated RackPeek directory using the default container user, change ownership with this command.
 
 ```bash
 sudo chown -R 1654:1654 /path/on/host/rackpeek
@@ -138,13 +146,13 @@ If you prefer running RackPeek directly on Linux:
 ## Download
 
 ```bash
-wget https://github.com/Timmoth/RackPeek/releases/download/RackPeek-2.3.0/rackpeek_2_3_0_linux-x64 -O rackpeek
+wget https://github.com/Timmoth/RackPeek/releases/download/RackPeek-2.4.0/rackpeek_2_4_0_linux-x64 -O rackpeek
 ```
 
 Or:
 
 ```bash
-curl -L https://github.com/Timmoth/RackPeek/releases/download/RackPeek-2.3.0/rackpeek_2_3_0_linux-x64 -o rackpeek
+curl -L https://github.com/Timmoth/RackPeek/releases/download/RackPeek-2.4.0/rackpeek_2_4_0_linux-x64 -o rackpeek
 ```
 
 ---

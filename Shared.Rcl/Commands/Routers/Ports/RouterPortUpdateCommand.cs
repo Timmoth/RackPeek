@@ -15,13 +15,13 @@ public class RouterPortUpdateSettings : RouterNameSettings {
 
 public class RouterPortUpdateCommand(IServiceProvider sp)
     : AsyncCommand<RouterPortUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, RouterPortUpdateSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, RouterPortUpdateSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IUpdatePortUseCase<Router> useCase = scope.ServiceProvider.GetRequiredService<IUpdatePortUseCase<Router>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Index, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port {s.Index} updated on router '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port {settings.Index} updated on router '{settings.Name}'.[/]");
         return 0;
     }
 }

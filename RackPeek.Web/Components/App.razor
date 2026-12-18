@@ -8,13 +8,13 @@
     <ResourcePreloader/>
     <ImportMap/>
     <HeadOutlet @rendermode="InteractiveServer"/>
-    <script src="console.js" defer></script>
-    <script src="tailwind.js" defer></script>
-    <script src="_content/Shared.Rcl/js/uiHelpers.js" defer></script>
+    <script src="@Assets["console.js"]" defer></script>
+    <script src="@Assets["tailwind.js"]" defer></script>
+    <script src="@Assets["_content/Shared.Rcl/js/uiHelpers.js"]" defer></script>
     <!-- Mermaid (~2.5 MB) is loaded lazily by graph/index.js on first render,
          so pages without a diagram don't pay its parse/download cost. -->
-    <script src="_content/Shared.Rcl/js/graph/index.js" defer></script>
-    <link href="app.css" rel="stylesheet"/>
+    <script src="@Assets["_content/Shared.Rcl/js/graph/index.js"]" defer></script>
+    <link href="@Assets["app.css"]" rel="stylesheet"/>
     <link rel="icon" type="image/png" href="rackpeek_logo_32x32.png"/>
     <title>RackPeek</title>
 </head>

@@ -19,7 +19,7 @@
            autocomplete="off"
            class="bg-zinc-800 text-zinc-200 placeholder-zinc-500
                   border border-zinc-700 rounded
-                  px-3 py-1 text-sm w-72
+                  px-3 py-1 text-sm w-full sm:max-w-[18rem]
                   focus:outline-none focus:border-emerald-400"
            @bind="_query"
            @bind:event="oninput"
@@ -59,7 +59,14 @@
                         <div class="font-medium text-emerald-400">@r.Name</div>
                         <div data-testid="global-search-result-match"
                              class="text-xs text-zinc-500">
-                            @r.Kind · via @r.MatchedField: @r.MatchedValue
+                            @if (string.Equals(r.MatchedField, "name", StringComparison.Ordinal))
+                            {
+                                @r.Kind
+                            }
+                            else
+                            {
+                                @($"{r.Kind} · {r.MatchedField}: {r.MatchedValue}")
+                            }
                         </div>
                     </button>
                 }
@@ -120,7 +127,6 @@
         if (!string.IsNullOrEmpty(_query))
         {
             Close();
-            StateHasChanged();
         }
     }
 

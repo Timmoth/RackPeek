@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace RackPeek.Domain.Resources.Services.Networking;
 
 public readonly struct Cidr {
@@ -21,7 +23,7 @@ public readonly struct Cidr {
             throw new ArgumentException($"CIDR must be in format a.b.c.d/nn: {cidr}");
 
         var ip = IpHelper.ToUInt32(parts[0]);
-        var prefix = int.Parse(parts[1]);
+        var prefix = int.Parse(parts[1], CultureInfo.InvariantCulture);
 
         var mask = IpHelper.MaskFromPrefix(prefix);
         var network = ip & mask;

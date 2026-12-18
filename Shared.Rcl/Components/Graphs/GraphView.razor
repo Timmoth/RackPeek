@@ -1,7 +1,7 @@
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
-<div class="bg-zinc-900/40 overflow-auto h-full w-full"
+<div class="bg-zinc-900/40 h-full w-full @(Zoomable ? "relative overflow-hidden" : "overflow-auto")"
      data-testid="@(TestId ?? "graph-view")">
 
     @if (_isRendering)
@@ -13,7 +13,44 @@
         <div class="text-red-400 text-sm p-4 font-mono whitespace-pre-wrap">@_error</div>
     }
 
-    <div id="@HostId" class="p-2"></div>
+    @if (Zoomable)
+    {
+        <div id="@HostId"
+             class="h-full w-full p-2 cursor-grab touch-none select-none"
+             data-rpk-zoomable="true"
+             title="Scroll or pinch to zoom, drag to pan, double-click to fit"></div>
+
+        <div class="absolute top-2 right-2 z-10 flex items-center gap-1 text-sm">
+            <button type="button"
+                    class="@ZoomButtonClass"
+                    title="Zoom out"
+                    aria-label="Zoom out"
+                    data-testid="@($"{ControlsTestIdPrefix}-zoom-out")"
+                    @onclick="ZoomOutAsync">
+                −
+            </button>
+            <button type="button"
+                    class="@ZoomButtonClass"
+                    title="Fit to view"
+                    aria-label="Fit to view"
+                    data-testid="@($"{ControlsTestIdPrefix}-zoom-fit")"
+                    @onclick="ResetViewAsync">
+                Fit
+            </button>
+            <button type="button"
+                    class="@ZoomButtonClass"
+                    title="Zoom in"
+                    aria-label="Zoom in"
+                    data-testid="@($"{ControlsTestIdPrefix}-zoom-in")"
+                    @onclick="ZoomInAsync">
+                +
+            </button>
+        </div>
+    }
+    else
+    {
+        <div id="@HostId" class="p-2"></div>
+    }
 </div>
 
 @code {
@@ -26,6 +63,12 @@
     ///     this view should pass a stable id.
     /// </summary>
     [Parameter] public string? Id { get; set; }
+
+    /// <summary>
+    ///     Fits the diagram to the view and enables zoom (wheel / pinch /
+    ///     buttons) and drag-to-pan.
+    /// </summary>
+    [Parameter] public bool Zoomable { get; set; }
 
     private string HostId => Id ?? _generatedId;
     private readonly string _generatedId = $"rpkg-host-{Guid.NewGuid():N}";
@@ -69,6 +112,30 @@
         {
             _isRendering = false;
             StateHasChanged();
+        }
+    }
+
+    private string ControlsTestIdPrefix => TestId ?? "graph-view";
+
+    private const string ZoomButtonClass =
+        "min-w-8 px-2 py-1 rounded border border-zinc-800 bg-zinc-950/80 text-zinc-400 " +
+        "hover:text-emerald-400 hover:border-zinc-700";
+
+    private async Task ZoomInAsync() => await InvokeZoomAsync("rackpeekGraph.zoomIn");
+
+    private async Task ZoomOutAsync() => await InvokeZoomAsync("rackpeekGraph.zoomOut");
+
+    private async Task ResetViewAsync() => await InvokeZoomAsync("rackpeekGraph.resetView");
+
+    private async Task InvokeZoomAsync(string identifier)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(identifier, HostId);
+        }
+        catch (JSException)
+        {
+            // Diagram not rendered yet — nothing to zoom.
         }
     }
 

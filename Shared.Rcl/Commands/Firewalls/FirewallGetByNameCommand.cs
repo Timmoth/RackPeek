@@ -8,7 +8,7 @@ namespace Shared.Rcl.Commands.Firewalls;
 public class FirewallGetByNameCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<FirewallNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         FirewallNameSettings settings,
         CancellationToken cancellationToken) {

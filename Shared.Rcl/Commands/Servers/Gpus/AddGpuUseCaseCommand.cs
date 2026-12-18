@@ -14,7 +14,7 @@ public class ServerGpuAddSettings : ServerNameSettings {
 
 public class ServerGpuAddCommand(IServiceProvider serviceProvider)
     : AsyncCommand<ServerGpuAddSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerGpuAddSettings settings,
         CancellationToken cancellationToken) {

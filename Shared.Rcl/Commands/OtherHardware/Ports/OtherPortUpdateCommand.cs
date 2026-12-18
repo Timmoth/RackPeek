@@ -27,14 +27,14 @@ public class OtherPortUpdateSettings : OtherNameSettings {
 
 public class OtherPortUpdateCommand(IServiceProvider sp)
     : AsyncCommand<OtherPortUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, OtherPortUpdateSettings s,
-        CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, OtherPortUpdateSettings settings,
+        CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IUpdatePortUseCase<Other> useCase = scope.ServiceProvider.GetRequiredService<IUpdatePortUseCase<Other>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Index, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port #{s.Index} updated on other hardware '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port #{settings.Index} updated on other hardware '{settings.Name}'.[/]");
         return 0;
     }
 }

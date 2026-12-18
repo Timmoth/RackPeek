@@ -3,12 +3,13 @@ using RackPeek.Domain.Resources.UpsUnits;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Ups;
 
 public class UpsGetCommand(IServiceProvider provider)
     : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         CancellationToken cancellationToken) {
         using IServiceScope scope = provider.CreateScope();
@@ -31,7 +32,7 @@ public class UpsGetCommand(IServiceProvider provider)
             table.AddRow(
                 ups.Name.EscapeMarkup(),
                 ups.Model.EscapeMarkup(),
-                ups.Va.ToString()
+                ups.Va.ToString(CultureInfo.InvariantCulture)
             );
 
         AnsiConsole.Write(table);

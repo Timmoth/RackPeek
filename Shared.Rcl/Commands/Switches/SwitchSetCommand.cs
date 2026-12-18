@@ -7,17 +7,17 @@ using Spectre.Console.Cli;
 namespace Shared.Rcl.Commands.Switches;
 
 public class SwitchSetSettings : ServerNameSettings {
-    [CommandOption("--Model")] public string Model { get; set; } = default!;
+    [CommandOption("--model|--Model <MODEL>")] public string Model { get; set; } = default!;
 
-    [CommandOption("--managed")] public bool Managed { get; set; }
+    [CommandOption("--managed")] public bool? Managed { get; set; }
 
-    [CommandOption("--poe")] public bool Poe { get; set; }
+    [CommandOption("--poe")] public bool? Poe { get; set; }
 }
 
 public class SwitchSetCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<SwitchSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         SwitchSetSettings settings,
         CancellationToken cancellationToken) {

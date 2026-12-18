@@ -2,13 +2,14 @@ using Microsoft.Extensions.DependencyInjection;
 using RackPeek.Domain.Resources.Routers;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Routers;
 
 public class RouterDescribeCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<RouterNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         RouterNameSettings settings,
         CancellationToken cancellationToken) {
@@ -25,8 +26,8 @@ public class RouterDescribeCommand(
         grid.AddRow("Model:", sw.Model.EscapeMarkup() ?? "Unknown");
         grid.AddRow("Managed:", sw.Managed.HasValue ? sw.Managed.Value ? "Yes" : "No" : "Unknown");
         grid.AddRow("PoE:", sw.Poe.HasValue ? sw.Poe.Value ? "Yes" : "No" : "Unknown");
-        grid.AddRow("Total Ports:", sw.TotalPorts.ToString());
-        grid.AddRow("Total Speed (Gb):", sw.TotalSpeedGb.ToString());
+        grid.AddRow("Total Ports:", sw.TotalPorts.ToString(CultureInfo.InvariantCulture));
+        grid.AddRow("Total Speed (Gb):", sw.TotalSpeedGb.ToString(CultureInfo.InvariantCulture));
         grid.AddRow("Ports:", sw.PortSummary.EscapeMarkup());
 
         if (sw.Labels.Count > 0)

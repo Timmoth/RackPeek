@@ -22,10 +22,10 @@ Keep the server/CLI version and the mobile marketing version aligned:
 
 | File | Format |
 |------|--------|
-| `RackPeek.Domain/RpkConstants.cs` (`Version`) | `v2.3.0` — feeds `rpk --version`, the web UI header chip, and MCP `ServerInfo` |
-| `RackPeek/RackPeek.csproj` (`<AssemblyVersion>`) | `2.3.0` |
-| `README.md` version badge | `2.3.0` |
-| `mobile/pubspec.yaml` (`version`) | `2.3.0+6` — `2.3.0` is the store version; increment `6` for every Android/iOS upload |
+| `RackPeek.Domain/RpkConstants.cs` (`Version`) | `v2.4.0` — feeds `rpk --version`, the web UI header chip, and MCP `ServerInfo` |
+| `RackPeek/RackPeek.csproj` (`<AssemblyVersion>`) | `2.4.0` |
+| `README.md` version badge | `2.4.0` |
+| `mobile/pubspec.yaml` (`version`) | `2.4.0+7` — `2.4.0` is the store version; increment `7` for every Android/iOS upload |
 
 Also update the version-adjacent extras:
 
@@ -61,18 +61,18 @@ Commit everything to `staging` and let CI run.
 
 | Workflow | Version input | Produces |
 |----------|---------------|----------|
-| `publish-cli.yml` | `2.3.0` (no `v`) | **Draft** GitHub Release tagged `RackPeek-2.3.0` with `rackpeek_2_3_0_{win-x64,linux-x64,linux-arm64,osx-x64,osx-arm64}` binaries |
-| `publish-docker.yaml` | `v2.3.0` (`v` required, regex-validated) | `aptacode/rackpeek:v2.3.0` + `:latest` (multi-arch) |
+| `publish-cli.yml` | `2.4.0` (no `v`) | **Draft** GitHub Release tagged `RackPeek-2.4.0` with `rackpeek_2_4_0_{win-x64,linux-x64,linux-arm64,osx-x64,osx-arm64}` binaries |
+| `publish-docker.yaml` | `v2.4.0` (`v` required, regex-validated) | `aptacode/rackpeek:v2.4.0` + `:latest` (multi-arch) |
 | `publish-webui.yml` | — | Redeploys the GitHub Pages demo + docs viewer |
 
-Upload the Android App Bundle and iOS build to their store consoles after the server release. Keep the mobile marketing version at `2.3.0`; increment the build number in `mobile/pubspec.yaml` for every store upload.
+Upload the Android App Bundle and iOS build to their store consoles after the server release. Keep the mobile marketing version at `2.4.0`; increment the build number in `mobile/pubspec.yaml` for every store upload.
 
 3. Edit the draft GitHub Release: write the release notes (features, fixes,
    breaking changes/migrations), then publish it.
 
 ## 6. Post-release verification
 
-- [ ] `docker pull aptacode/rackpeek:v2.3.0 && docker run --rm aptacode/rackpeek:v2.3.0 rpk --version` → `v2.3.0`.
+- [ ] `docker pull aptacode/rackpeek:v2.4.0 && docker run --rm --entrypoint rpk aptacode/rackpeek:v2.4.0 --version` → `v2.4.0`.
 - [ ] Web UI header shows the new version; `/mcp` still returns 503 without `RPK_API_KEY`.
 - [ ] Release-page binary download runs (`chmod +x`, `./rackpeek --version`).
 - [ ] Docs site reflects the new pages: https://timmoth.github.io/RackPeek/docs/overview

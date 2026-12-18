@@ -8,7 +8,7 @@ namespace Shared.Rcl.Commands.Systems;
 public class SystemGetByNameCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<SystemNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         SystemNameSettings settings,
         CancellationToken cancellationToken) {
@@ -17,7 +17,7 @@ public class SystemGetByNameCommand(
 
         SystemDescription system = await useCase.ExecuteAsync(settings.Name);
         AnsiConsole.MarkupLine(
-            $"[green]{system.Name}[/]  Type: {system.Type ?? "Unknown"}, OS: {system.Os ?? "Unknown"}, " +
+            $"[green]{system.Name}[/]  Type: {system.Type ?? "Unknown"}, OS: {system.Os ?? "Unknown"}, IP: {(system.Ip ?? "Unknown").EscapeMarkup()}, " +
             $"Cores: {system.Cores}, RAM: {system.RamGb}GB, Storage: {system.TotalStorageGb}GB, RunsOn: {string.Join(", ", system.RunsOn!)}");
 
         return 0;

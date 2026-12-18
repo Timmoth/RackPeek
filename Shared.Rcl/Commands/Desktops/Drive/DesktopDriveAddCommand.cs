@@ -23,7 +23,7 @@ public class DesktopDriveAddSettings : CommandSettings {
 
 public class DesktopDriveAddCommand(IServiceProvider provider)
     : AsyncCommand<DesktopDriveAddSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DesktopDriveAddSettings settings,
         CancellationToken cancellationToken) {

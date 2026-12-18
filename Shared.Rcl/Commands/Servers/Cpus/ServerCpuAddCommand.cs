@@ -17,7 +17,7 @@ public class ServerCpuAddSettings : ServerNameSettings {
 public class ServerCpuAddCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<ServerCpuAddSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerCpuAddSettings settings,
         CancellationToken cancellationToken) {

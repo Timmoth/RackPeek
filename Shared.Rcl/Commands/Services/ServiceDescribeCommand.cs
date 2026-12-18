@@ -3,13 +3,14 @@ using RackPeek.Domain.Resources.Services.UseCases;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Services;
 
 public class ServiceDescribeCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<ServiceNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServiceNameSettings settings,
         CancellationToken cancellationToken) {
@@ -28,7 +29,7 @@ public class ServiceDescribeCommand(
 
         grid.AddRow("Name:", service.Name.EscapeMarkup());
         grid.AddRow("Ip:", (service.Ip ?? "Unknown").EscapeMarkup());
-        grid.AddRow("Port:", (service.Port?.ToString() ?? "Unknown").EscapeMarkup());
+        grid.AddRow("Port:", (service.Port?.ToString(CultureInfo.InvariantCulture) ?? "Unknown").EscapeMarkup());
         grid.AddRow("Protocol:", (service.Protocol ?? "Unknown").EscapeMarkup());
         grid.AddRow("Url:", (service.Url ?? "Unknown").EscapeMarkup());
         grid.AddRow("Runs On:",

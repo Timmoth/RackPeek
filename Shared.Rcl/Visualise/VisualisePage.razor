@@ -17,7 +17,6 @@
 
     <div class="flex items-center justify-between mb-4">
         <div class="space-y-1">
-            <div class="text-xs text-zinc-500 uppercase tracking-wider">Knowledge Base</div>
             <h1 class="text-lg text-zinc-100">
                 Visualise
                 <span class="text-zinc-500">:</span>
@@ -69,6 +68,7 @@
         <div class="border border-zinc-800 rounded-md bg-zinc-900/30" style="height: 75vh;">
             <GraphView Source="@_source"
                        Id="@HostId"
+                       Zoomable="true"
                        TestId="@($"visualise-graph-{ActiveView}")" />
         </div>
     }
@@ -92,8 +92,6 @@
     private string? _error;
     private string? _lastLoadedView;
 
-    private readonly MermaidSerialiser _serialiser = new();
-
     protected override async Task OnParametersSetAsync()
     {
         if (_lastLoadedView == ActiveView) return;
@@ -116,7 +114,7 @@
                 _ => await TopologyUseCase.ExecuteAsync()
             };
 
-            _source = _serialiser.Serialise(graph);
+            _source = MermaidSerialiser.Serialise(graph);
         }
         catch (Exception ex)
         {
@@ -149,8 +147,14 @@
     private async Task ExportPngAsync()
     {
         if (CannotExport) return;
-        await JS.InvokeVoidAsync(
-            "rackpeekGraph.downloadPng", HostId, $"{ExportFilenameBase}.png", ExportBackground, 2);
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "rackpeekGraph.downloadPng", HostId, $"{ExportFilenameBase}.png", ExportBackground, 2);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
     }
 
     private const string ExportBackground = "#09090b";
@@ -158,8 +162,14 @@
     private async Task ExportSourceAsync()
     {
         if (CannotExport || _source is null) return;
-        await JS.InvokeVoidAsync(
-            "rackpeekGraph.downloadText", _source, $"{ExportFilenameBase}.mmd", "text/plain");
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "rackpeekGraph.downloadText", _source, $"{ExportFilenameBase}.mmd", "text/plain");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
     }
 
     private string TabClass(string view) =>

@@ -15,14 +15,14 @@ public class OtherPortRemoveSettings : OtherNameSettings {
 
 public class OtherPortRemoveCommand(IServiceProvider sp)
     : AsyncCommand<OtherPortRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, OtherPortRemoveSettings s,
-        CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, OtherPortRemoveSettings settings,
+        CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IRemovePortUseCase<Other> useCase = scope.ServiceProvider.GetRequiredService<IRemovePortUseCase<Other>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index);
+        await useCase.ExecuteAsync(settings.Name, settings.Index);
 
-        AnsiConsole.MarkupLine($"[green]Port #{s.Index} removed from other hardware '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port #{settings.Index} removed from other hardware '{settings.Name}'.[/]");
         return 0;
     }
 }

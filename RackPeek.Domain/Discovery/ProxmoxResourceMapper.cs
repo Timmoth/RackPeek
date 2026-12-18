@@ -139,7 +139,7 @@ public static class ProxmoxResourceMapper {
     private static SystemResource ToResource(
         ProxmoxGuest guest,
         string scope,
-        IReadOnlyDictionary<string, string> hypervisorNames,
+        Dictionary<string, string> hypervisorNames,
         IReadOnlyDictionary<string, IReadOnlyList<ProxmoxGpu>> gpusByNode,
         ISet<string> taken) {
         // The vmid is unique within the cluster and survives a rename or a migration

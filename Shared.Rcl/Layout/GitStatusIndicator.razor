@@ -15,7 +15,7 @@
 
     @if (_status == GitRepoStatus.Clean)
     {
-        <span class="flex items-center gap-1 text-zinc-400">
+        <span class="flex items-center gap-1 text-zinc-400" data-testid="git-saved">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             Saved
         </span>
@@ -28,19 +28,49 @@
 
         <span class="text-zinc-600">·</span>
 
-        <button class="hover:text-emerald-400"
-                disabled="@_isBusy"
-                @onclick="CommitAsync">
-            @(_isCommitting ? "Saving…" : "Save")
-        </button>
+        @if (_showCommitMessage)
+        {
+            <input type="text"
+                   class="px-2 py-1 text-xs rounded bg-zinc-800 border border-zinc-700 text-zinc-200 w-40"
+                   placeholder="Message (optional)"
+                   aria-label="Commit message"
+                   data-testid="git-commit-message"
+                   disabled="@_isBusy"
+                   @ref="_commitMessageInput"
+                   @bind="_commitMessage"
+                   @bind:event="oninput"
+                   @onkeydown="OnCommitMessageKeyDown" />
 
-        <span class="text-zinc-600">·</span>
+            <button class="hover:text-emerald-400"
+                    data-testid="git-commit"
+                    disabled="@_isBusy"
+                    @onclick="CommitAsync">
+                @(_isCommitting ? "Saving…" : "Commit")
+            </button>
 
-        <button class="hover:text-red-400"
-                disabled="@_isBusy"
-                @onclick="DiscardAsync">
-            @(_isRestoring ? "Discarding…" : "Discard")
-        </button>
+            <button class="hover:text-zinc-400"
+                    disabled="@_isBusy"
+                    @onclick="CancelCommitMessage">
+                Cancel
+            </button>
+        }
+        else
+        {
+            <button class="hover:text-emerald-400"
+                    data-testid="git-save"
+                    disabled="@_isBusy"
+                    @onclick="ShowCommitMessage">
+                Save
+            </button>
+
+            <span class="text-zinc-600">·</span>
+
+            <button class="hover:text-red-400"
+                    disabled="@_isBusy"
+                    @onclick="DiscardAsync">
+                @(_isRestoring ? "Discarding…" : "Discard")
+            </button>
+        }
     }
 
     @if (_status == GitRepoStatus.NotAvailable)
@@ -49,6 +79,9 @@
             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
             Git configured but config directory is not writable
         </span>
+    }
+    else if (_showCommitMessage)
+    {
     }
     else if (!_hasRemote)
     {
@@ -153,6 +186,10 @@
 
     private string? _errorMessage;
     private string _remoteUrl = "";
+    private string _commitMessage = "";
+    private bool _showCommitMessage;
+    private bool _focusCommitMessage;
+    private ElementReference _commitMessageInput;
 
     private PeriodicTimer? _timer;
     private CancellationTokenSource? _cts;
@@ -175,6 +212,35 @@
         _timer = new PeriodicTimer(TimeSpan.FromSeconds(15));
 
         _ = PollStatusAsync(_cts.Token);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusCommitMessage)
+        {
+            _focusCommitMessage = false;
+            await _commitMessageInput.FocusAsync();
+        }
+    }
+
+    private void ShowCommitMessage()
+    {
+        _showCommitMessage = true;
+        _focusCommitMessage = true;
+    }
+
+    private void CancelCommitMessage()
+    {
+        _showCommitMessage = false;
+        _commitMessage = "";
+    }
+
+    private async Task OnCommitMessageKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !_isBusy)
+            await CommitAsync();
+        else if (e.Key == "Escape")
+            CancelCommitMessage();
     }
 
     private async Task PollStatusAsync(CancellationToken ct)
@@ -240,11 +306,16 @@
 
         try
         {
-            var error = await CommitAll.ExecuteAsync(
-                $"rackpeek: save config {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
+            var message = string.IsNullOrWhiteSpace(_commitMessage)
+                ? $"rackpeek: save config {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC"
+                : _commitMessage.Trim();
+
+            var error = await CommitAll.ExecuteAsync(message);
 
             if (error != null)
                 _errorMessage = error;
+            else
+                CancelCommitMessage();
 
             _status = await Task.Run(() => GitRepo.GetStatus());
 

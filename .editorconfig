@@ -50,3 +50,35 @@ dotnet_naming_symbols.private_fields.applicable_accessibilities = private
 
 dotnet_naming_style.camel_case_style.capitalization = camel_case
 dotnet_naming_style.camel_case_style.required_prefix = _
+
+###############
+# Analyzers   #
+###############
+
+# AnalysisMode=Recommended is on in Directory.Build.props. These rules conflict
+# with deliberate project conventions, so they are switched off rather than obeyed.
+
+# "Shared" is a reserved word only in Visual Basic; this is a C#-only codebase.
+dotnet_diagnostic.CA1716.severity = none
+
+# IResourceCollection and xUnit [CollectionDefinition] classes are collections by
+# design and by framework convention.
+dotnet_diagnostic.CA1711.severity = none
+
+# LoggerMessage source generation buys throughput on hot logging paths; RackPeek
+# logs rarely and readability wins.
+dotnet_diagnostic.CA1848.severity = none
+
+[{Tests,Tests.Discovery,Tests.E2e,Tests.Mcp}/**.cs]
+
+# Test names are written as sentences (Adding_a_server_writes_it_to_yaml), which
+# reads better in test output than PascalCase.
+dotnet_diagnostic.CA1707.severity = none
+
+# Constant arrays in assertions and test arguments are read once per test; hoisting
+# them to static fields would move expected values away from the assertion.
+dotnet_diagnostic.CA1861.severity = none
+
+# xUnit v2 fixtures release resources in IAsyncLifetime.DisposeAsync, which this
+# rule does not recognise.
+dotnet_diagnostic.CA1001.severity = none

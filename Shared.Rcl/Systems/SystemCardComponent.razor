@@ -84,7 +84,8 @@
                            hover:border-zinc-400
                            transition-colors duration-150
                            cursor-text"
-                        data-testid="system-type-select"
+                        aria-label="Type"
+                       data-testid="system-type-select"
                         @bind="_edit.Type">
                     @foreach (var type in SystemResource.ValidSystemTypes)
                     {
@@ -95,6 +96,10 @@
             else if (!string.IsNullOrWhiteSpace(System.Type))
             {
                 <div class="text-zinc-300" data-testid="system-type-value">@System.Type</div>
+            }
+            else
+            {
+                <div class="text-zinc-600">—</div>
             }
         </div>
 
@@ -113,12 +118,18 @@
                            hover:border-zinc-400
                            transition-colors duration-150
                            cursor-text"
-                    data-testid="system-os-input"
+                    aria-label="OS"
+                       data-testid="system-os-input"
+                       @onkeyup="OnFieldKeyUp"
                     @bind="_edit.Os"/>
             }
             else if (!string.IsNullOrWhiteSpace(System.Os))
             {
                 <div class="text-zinc-300">@System.Os</div>
+            }
+            else
+            {
+                <div class="text-zinc-600">—</div>
             }
         </div>
 
@@ -136,12 +147,18 @@
                            hover:border-zinc-400
                            transition-colors duration-150
                            cursor-text"
+                       aria-label="Cores"
                        data-testid="system-cores-input"
+                       @onkeyup="OnFieldKeyUp"
                        @bind="_edit.Cores"/>
             }
             else if (System.Cores.HasValue)
             {
                 <div class="text-zinc-300">@System.Cores</div>
+            }
+            else
+            {
+                <div class="text-zinc-600">—</div>
             }
         </div>
 
@@ -159,12 +176,18 @@
                            hover:border-zinc-400
                            transition-colors duration-150
                            cursor-text"
+                       aria-label="RAM in GB"
                        data-testid="system-ram-input"
+                       @onkeyup="OnFieldKeyUp"
                        @bind="_edit.Ram"/>
             }
             else if (System.Ram.HasValue)
             {
                 <div class="text-zinc-300">@System.Ram GB</div>
+            }
+            else
+            {
+                <div class="text-zinc-600">—</div>
             }
         </div>
 
@@ -173,8 +196,17 @@
             <div class="text-zinc-400 mb-1">IP Address</div>
             @if (_isEditing)
             {
-                <input class="w-full px-3 py-2 rounded-md bg-zinc-800 text-zinc-100 border border-zinc-600"
+                <input class="w-full px-3 py-2 rounded-md
+                           bg-zinc-800 text-zinc-100
+                           border border-zinc-600
+                           placeholder-zinc-500
+                           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                           hover:border-zinc-400
+                           transition-colors duration-150
+                           cursor-text"
+                       aria-label="IP address"
                        data-testid="system-ip-input"
+                       @onkeyup="OnFieldKeyUp"
                        @bind="_edit.Ip"/>
             }
             else if (!string.IsNullOrWhiteSpace(EffectiveIp))
@@ -187,6 +219,10 @@
                         <span class="text-zinc-500 text-xs ml-2">(inherited)</span>
                     }
                 </div>
+            }
+            else
+            {
+                <div class="text-zinc-600">—</div>
             }
         </div>
 
@@ -356,6 +392,14 @@
         _isEditing = false;
     }
 
+    async Task OnFieldKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await Save();
+        else if (e.Key == "Escape")
+            Cancel();
+    }
+
     bool _selectParentOpen;
     string? SelectedParentName;
     private readonly Dictionary<string, string> _parentKinds = new();
@@ -495,14 +539,12 @@
         }
 
         System = await GetByNameUseCase.ExecuteAsync(System.Name);
-        StateHasChanged();
     }
 
     async Task HandleDriveDelete(Drive drive)
     {
         await RemoveDriveUseCase.ExecuteAsync(System.Name, _editingDriveIndex);
         System = await GetByNameUseCase.ExecuteAsync(System.Name);
-        StateHasChanged();
     }
 
     #endregion

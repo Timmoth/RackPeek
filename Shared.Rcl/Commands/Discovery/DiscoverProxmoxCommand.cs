@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using RackPeek.Domain.Discovery;
-using RackPeek.Domain.Resources;
 using Spectre.Console;
 using Spectre.Console.Cli;
 
@@ -50,7 +49,7 @@ public sealed class DiscoverProxmoxSettings : DiscoverSettings {
 ///     together — which is the part that is tedious to type by hand.
 /// </summary>
 public sealed class DiscoverProxmoxCommand : AsyncCommand<DiscoverProxmoxSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DiscoverProxmoxSettings settings,
         CancellationToken cancellationToken) {
@@ -70,10 +69,10 @@ public sealed class DiscoverProxmoxCommand : AsyncCommand<DiscoverProxmoxSetting
             return 1;
         }
 
-        List<Resource> resources;
+        ProxmoxReadResult result;
 
         try {
-            resources = await ProxmoxDiscovery.ReadAsync(client, cancellationToken);
+            result = await ProxmoxDiscovery.ReadAsync(client, cancellationToken);
         }
         catch (HttpRequestException ex) {
             AnsiConsole.MarkupLine(
@@ -96,6 +95,10 @@ public sealed class DiscoverProxmoxCommand : AsyncCommand<DiscoverProxmoxSetting
             client.Dispose();
         }
 
-        return await DiscoveryOutput.EmitAsync(resources, settings, cancellationToken);
+        // Standard error, so a warning never lands in YAML redirected to a file.
+        foreach (var warning in result.Warnings)
+            await System.Console.Error.WriteLineAsync($"Warning: {warning}".AsMemory(), cancellationToken);
+
+        return await DiscoveryOutput.EmitAsync(result.Resources, settings, cancellationToken);
     }
 }

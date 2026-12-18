@@ -19,7 +19,7 @@ public class LaptopCpuRemoveSettings : CommandSettings {
 
 public class LaptopCpuRemoveCommand(IServiceProvider provider)
     : AsyncCommand<LaptopCpuRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         LaptopCpuRemoveSettings settings,
         CancellationToken cancellationToken) {

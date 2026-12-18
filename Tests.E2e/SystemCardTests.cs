@@ -120,6 +120,74 @@ public class SystemCardTests(
     }
 
     [Fact]
+    public async Task Saved_values_show_on_the_details_page_without_a_reload() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+        var name = $"e2e-sys-show-{Guid.NewGuid():N}"[..16];
+
+        try {
+            await page.GotoAsync($"{_fixture.BaseUrl}/systems/list");
+
+            var list = new SystemsListPom(page);
+            await list.AddSystemAsync(name);
+
+            await page.GotoAsync($"{_fixture.BaseUrl}/resources/systems/{name}");
+
+            var card = new SystemCardPom(page);
+            await card.AssertVisibleAsync(name);
+
+            await card.BeginEditAsync(name);
+            await card.TypeSelect(name).SelectOptionAsync("vm");
+            await card.IpInput(name).FillAsync("192.168.0.60");
+            await card.SaveAsync(name);
+
+            await Assertions.Expect(card.TypeValue(name)).ToHaveTextAsync("vm");
+            await Assertions.Expect(card.IpValue(name)).ToContainTextAsync("192.168.0.60");
+
+            await card.DeleteAsync(name);
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Enter_saves_the_edit_and_Escape_cancels_it() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+        var name = $"e2e-sys-enter-{Guid.NewGuid():N}"[..17];
+
+        try {
+            await page.GotoAsync($"{_fixture.BaseUrl}/systems/list");
+
+            var list = new SystemsListPom(page);
+            await list.AddSystemAsync(name);
+
+            await page.GotoAsync($"{_fixture.BaseUrl}/resources/systems/{name}");
+
+            var card = new SystemCardPom(page);
+            await card.AssertVisibleAsync(name);
+
+            await card.BeginEditAsync(name);
+            await card.IpInput(name).FillAsync("192.168.0.61");
+            await card.IpInput(name).PressAsync("Enter");
+
+            await Assertions.Expect(card.SaveButton(name)).Not.ToBeVisibleAsync();
+            await Assertions.Expect(card.IpValue(name)).ToContainTextAsync("192.168.0.61");
+
+            await card.BeginEditAsync(name);
+            await card.IpInput(name).FillAsync("10.0.0.1");
+            await card.IpInput(name).PressAsync("Escape");
+
+            await Assertions.Expect(card.SaveButton(name)).Not.ToBeVisibleAsync();
+            await Assertions.Expect(card.IpValue(name)).ToContainTextAsync("192.168.0.61");
+
+            await card.DeleteAsync(name);
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
+
+    [Fact]
     public async Task Saving_Without_Touching_Type_Persists_The_Displayed_Default() {
         (IBrowserContext context, IPage page) = await CreatePageAsync();
         var name = $"e2e-sys-type-{Guid.NewGuid():N}"[..16];
@@ -217,6 +285,39 @@ public class SystemCardTests(
         }
     }
 
+
+    [Fact]
+    public async Task Escape_closes_a_dialog_without_saving() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+        var name = $"e2e-sys-esc-{Guid.NewGuid():N}"[..15];
+
+        try {
+            await page.GotoAsync($"{_fixture.BaseUrl}/systems/list");
+
+            var list = new SystemsListPom(page);
+            await list.AddSystemAsync(name);
+
+            await page.GotoAsync($"{_fixture.BaseUrl}/resources/systems/{name}");
+
+            var card = new SystemCardPom(page);
+            await card.AssertVisibleAsync(name);
+
+            TagsPom tags = card.Tags;
+            await tags.AddButton("system").ClickAsync();
+            await Assertions.Expect(tags.Modal("system")).ToBeVisibleAsync();
+
+            await tags.ModalInput("system").FillAsync("discarded");
+            await page.Keyboard.PressAsync("Escape");
+
+            await Assertions.Expect(tags.Modal("system")).Not.ToBeVisibleAsync();
+            await Assertions.Expect(tags.Tag("system", "discarded")).Not.ToBeVisibleAsync();
+
+            await card.DeleteAsync(name);
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
 
     [Fact]
     public async Task User_Can_Add_And_Remove_Tags_From_System_Card() {

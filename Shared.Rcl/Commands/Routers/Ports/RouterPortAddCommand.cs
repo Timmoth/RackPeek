@@ -14,13 +14,13 @@ public class RouterPortAddSettings : RouterNameSettings {
 
 public class RouterPortAddCommand(IServiceProvider sp)
     : AsyncCommand<RouterPortAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, RouterPortAddSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, RouterPortAddSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IAddPortUseCase<Router> useCase = scope.ServiceProvider.GetRequiredService<IAddPortUseCase<Router>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port added to router '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port added to router '{settings.Name}'.[/]");
         return 0;
     }
 }

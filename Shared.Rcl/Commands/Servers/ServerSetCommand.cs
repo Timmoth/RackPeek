@@ -6,16 +6,16 @@ using Spectre.Console.Cli;
 namespace Shared.Rcl.Commands.Servers;
 
 public class ServerSetSettings : ServerNameSettings {
-    [CommandOption("--ram <GB>")] public int RamGb { get; set; }
-    [CommandOption("--ram_mts <MTs>")] public int RamMts { get; set; }
+    [CommandOption("--ram <GB>")] public double? RamGb { get; set; }
+    [CommandOption("--ram_mts <MTs>")] public int? RamMts { get; set; }
 
-    [CommandOption("--ipmi")] public bool Ipmi { get; set; }
+    [CommandOption("--ipmi")] public bool? Ipmi { get; set; }
 }
 
 public class ServerSetCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<ServerSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerSetSettings settings,
         CancellationToken cancellationToken) {

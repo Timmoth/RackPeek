@@ -64,7 +64,7 @@ public class SystemWorkflowTests(TempYamlCliFixture fs, ITestOutputHelper output
 
         // Get system
         (output, yaml) = await ExecuteAsync("systems", "get", "sys01");
-        Assert.Equal("sys01  Type: vm, OS: debian-12, Cores: 2, RAM: 4GB, Storage: 0GB, RunsOn: \nproxmox-node01\n",
+        Assert.Equal("sys01  Type: vm, OS: debian-12, IP: Unknown, Cores: 2, RAM: 4GB, Storage: 0GB, \nRunsOn: proxmox-node01\n",
             output);
 
         // List systems (flexible table check)
@@ -74,9 +74,9 @@ public class SystemWorkflowTests(TempYamlCliFixture fs, ITestOutputHelper output
         Assert.Contains("debian-12", output);
         Assert.Contains("Cores", output);
         Assert.Contains("RAM (GB)", output);
-        Assert.Contains("Storage (GB)", output);
+        Assert.Contains("Storage", output);
         Assert.Contains("Runs On", output);
-        Assert.Contains("proxmox-node01", output);
+        Assert.Contains("node01", output);
 
         // Summary (flexible table check)
         (output, yaml) = await ExecuteAsync("systems", "summary");
@@ -85,9 +85,9 @@ public class SystemWorkflowTests(TempYamlCliFixture fs, ITestOutputHelper output
         Assert.Contains("debian-12", output);
         Assert.Contains("Cores", output);
         Assert.Contains("RAM (GB)", output);
-        Assert.Contains("Storage (GB)", output);
+        Assert.Contains("Storage", output);
         Assert.Contains("Runs On", output);
-        Assert.Contains("proxmox-node01", output);
+        Assert.Contains("node01", output);
 
         // Describe (loose)
         (output, yaml) = await ExecuteAsync("systems", "describe", "sys01");

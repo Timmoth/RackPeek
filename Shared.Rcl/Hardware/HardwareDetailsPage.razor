@@ -27,7 +27,7 @@
 @inject GetHardwareSystemTreeUseCase GetHardwareSystemTreeUseCase
 @inject NavigationManager Nav
 
-<PageTitle>Hardware Details</PageTitle>
+<PageTitle>@HardwareName</PageTitle>
 
 <ResourceBreadCrumbComponent
     ResourceType="ResourceType.Hardware"
@@ -97,17 +97,27 @@
 
 
         @* ================= Dependency Tree ================= *@
+        <section class="mt-6 space-y-3" data-testid="runs-here-section">
+            <h2 class="text-xs text-zinc-500 uppercase tracking-wider">Runs on @HardwareName</h2>
 
-        @if (_tree is not null && _tree.Systems.Any())
-        {
-            <HardwareDependencyTreeComponent Tree="_tree"/>
-        }
-        else
-        {
-            <div class="text-zinc-400 m-2">
-                No child systems / services
+            @if (_tree is not null && _tree.Systems.Any())
+            {
+                <HardwareDependencyTreeComponent Tree="_tree"/>
+            }
+            else
+            {
+                <div class="text-sm text-zinc-500">
+                    Nothing runs on @HardwareName yet. Add a system below.
+                </div>
+            }
+
+            <div class="grid gap-4 md:grid-cols-2 pt-2">
+                <AddResourceComponent TResource="SystemResource"
+                                      Placeholder="System name"
+                                      OnCreated="NavigateToNewResource"
+                                      RunsOn="@(new List<string> { HardwareName })"/>
             </div>
-        }
+        </section>
 
 
         @* ================= Ports ================= *@
@@ -116,7 +126,7 @@
         {
             <div class="mt-8 space-y-6">
 
-                <div class="text-zinc-400 text-sm uppercase tracking-wide">
+                <div class="text-xs text-zinc-500 uppercase tracking-wider">
                     Ports
                 </div>
 
@@ -144,12 +154,6 @@
         }
 
 
-        <div class="m-4">
-            <AddResourceComponent TResource="SystemResource"
-                                  Placeholder="System name"
-                                  OnCreated="NavigateToNewResource"
-                                  RunsOn="@(new List<string> { HardwareName })"/>
-        </div>
     }
 
 </div>

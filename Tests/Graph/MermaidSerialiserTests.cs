@@ -4,11 +4,9 @@ using RackPeek.Domain.Graph.Serialisers;
 namespace Tests.Graph;
 
 public sealed class MermaidSerialiserTests {
-    private readonly MermaidSerialiser _serialiser = new();
-
     [Fact]
     public void Empty_Graph_Renders_Header_And_ClassDef_Only() {
-        var output = _serialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty);
+        var output = MermaidSerialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty);
 
         Assert.Contains("flowchart TD", output);
         Assert.Contains("classDef rpknode", output);
@@ -20,13 +18,13 @@ public sealed class MermaidSerialiserTests {
     public void Renders_Step_Curve_Init_Directive() {
         // Right-angle (Manhattan) edge routing — the convention for network
         // diagrams. Anything else (linear/curved) reads as a flowchart.
-        var output = _serialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty);
+        var output = MermaidSerialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty);
         Assert.Contains("'curve': 'step'", output);
     }
 
     [Fact]
     public void Direction_Override_Is_Honoured() {
-        var output = _serialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty, "LR");
+        var output = MermaidSerialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty, "LR");
         Assert.Contains("flowchart LR", output);
     }
 
@@ -36,7 +34,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("srv-01", "srv-01", "Server")],
             []);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("n_srv_01[(\"srv-01\")]:::rpknode", output);
         Assert.DoesNotContain("srv-01<br/>", output);
@@ -50,7 +48,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("srv-01", "srv-01", "Server", Subtitle: "192.168.0.10:8080")],
             []);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("n_srv_01[(\"srv-01<br/>192.168.0.10:8080\")]:::rpknode", output);
     }
@@ -71,7 +69,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("x", "x", kind)],
             []);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains($"n_x{openBracket}x{closeBracket}", output);
     }
@@ -82,7 +80,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("x", "x", "Toaster")],
             []);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("n_x[\"x\"]:::rpknode", output);
     }
@@ -97,7 +95,7 @@ public sealed class MermaidSerialiserTests {
             ],
             []);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         // All three classed identically — no per-kind colour.
         Assert.Equal(3, CountOccurrences(output, ":::rpknode"));
@@ -113,7 +111,7 @@ public sealed class MermaidSerialiserTests {
             ],
             []);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         // Pin against the previous emoji-y design.
         Assert.DoesNotContain("🖥", output);
@@ -127,7 +125,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("a", "a", "Server"), new GraphNode("b", "b", "Switch")],
             [new GraphEdge("a", "b", "eth0 ↔ port1", "connection")]);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("n_a ---|\"eth0 ↔ port1\"| n_b", output);
     }
@@ -138,7 +136,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("a", "a", "Server"), new GraphNode("b", "b", "Switch")],
             [new GraphEdge("a", "b", null, "connection")]);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("n_a --- n_b", output);
     }
@@ -151,7 +149,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("svc", "svc", "Service"), new GraphNode("vm", "vm", "Vm")],
             [new GraphEdge("svc", "vm", null, "runsOn")]);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("n_svc --> n_vm", output);
         Assert.DoesNotContain("n_svc --- n_vm", output);
@@ -164,7 +162,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("a", "a", "Server"), new GraphNode("b", "b", "Switch")],
             [new GraphEdge("a", "b", null, "connection")]);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("n_a --- n_b", output);
         Assert.DoesNotContain("n_a --> n_b", output);
@@ -178,7 +176,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("a", "a", "Server"), new GraphNode("b", "b", "Switch")],
             [new GraphEdge("a", "b", null, "connection")]);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("linkStyle default stroke:", output);
     }
@@ -186,7 +184,7 @@ public sealed class MermaidSerialiserTests {
     [Fact]
     public void Node_Borders_Are_Dotted() {
         // Pin the dashed-border styling — keeps the look intentionally light.
-        var output = _serialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty);
+        var output = MermaidSerialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty);
         Assert.Contains("stroke-dasharray:3 3", output);
     }
 
@@ -196,7 +194,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("a", "a", "Server"), new GraphNode("b", "b", "Switch")],
             [new GraphEdge("a", "b", null, "connection")]);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("linkStyle default ", output);
         Assert.Contains("stroke-dasharray:4 4", output);
@@ -206,7 +204,7 @@ public sealed class MermaidSerialiserTests {
     public void Edge_Label_Background_Is_Transparent() {
         // Solid label boxes feel chunky and clip the connection line. A
         // transparent background lets labels read as floating annotations.
-        var output = _serialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty);
+        var output = MermaidSerialiser.Serialise(RackPeek.Domain.Graph.Graph.Empty);
         Assert.Contains("'edgeLabelBackground': 'transparent'", output);
     }
 
@@ -232,7 +230,7 @@ public sealed class MermaidSerialiserTests {
             ],
             []);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("n_srv_01[", output);
         Assert.Contains("n_srv_01_2[", output);
@@ -244,7 +242,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("x", "host \"with\" quotes", "Server")],
             []);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         Assert.Contains("host \\\"with\\\" quotes", output);
     }
@@ -255,7 +253,7 @@ public sealed class MermaidSerialiserTests {
             [new GraphNode("a", "a", "Server")],
             [new GraphEdge("a", "ghost", null, "connection")]);
 
-        var output = _serialiser.Serialise(graph);
+        var output = MermaidSerialiser.Serialise(graph);
 
         // Edge with a missing target must be silently dropped — Mermaid would
         // otherwise emit a syntax error and the whole diagram would fail.

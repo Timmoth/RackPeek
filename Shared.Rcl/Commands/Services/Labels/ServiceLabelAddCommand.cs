@@ -12,7 +12,7 @@ public class ServiceLabelAddSettings : ServiceNameSettings {
 }
 
 public class ServiceLabelAddCommand(IServiceProvider serviceProvider) : AsyncCommand<ServiceLabelAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, ServiceLabelAddSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, ServiceLabelAddSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IAddLabelUseCase<Service> useCase = scope.ServiceProvider.GetRequiredService<IAddLabelUseCase<Service>>();

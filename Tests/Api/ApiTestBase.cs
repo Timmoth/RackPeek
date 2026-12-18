@@ -14,9 +14,9 @@ public abstract class ApiTestBase : IDisposable {
     ///     call to <see cref="CreateClient" /> seeds an inventory, because the host is
     ///     not built until then.
     /// </summary>
-    protected readonly string TempDir;
-    protected readonly WebApplicationFactory<Program> Factory;
-    protected readonly ITestOutputHelper Output;
+    protected string TempDir { get; }
+    protected WebApplicationFactory<Program> Factory { get; }
+    protected ITestOutputHelper Output { get; }
 
     protected ApiTestBase(ITestOutputHelper output) {
         Output = output;
@@ -66,6 +66,8 @@ public abstract class ApiTestBase : IDisposable {
     }
 
     public void Dispose() {
+        GC.SuppressFinalize(this);
+
         try {
             Factory.Dispose();
 

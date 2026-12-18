@@ -1,6 +1,7 @@
 using System.Text;
 using RackPeek.Domain.Resources;
 using RackPeek.Domain.Resources.SystemResources;
+using System.Globalization;
 
 namespace RackPeek.Domain.UseCases.SSH;
 
@@ -14,7 +15,7 @@ public static class SshConfigGenerator {
         var warnings = new List<string>();
 
         foreach (Resource r in resources.OrderBy(x => x.Name)) {
-            if (options.IncludeTags.Any()) {
+            if (options.IncludeTags.Count > 0) {
                 var tags = r.Tags ?? [];
                 if (!options.IncludeTags.Any(t =>
                         tags.Contains(t, StringComparer.OrdinalIgnoreCase)))
@@ -37,17 +38,17 @@ public static class SshConfigGenerator {
             var identity = GetLabel(r, "ssh_identity_file")
                            ?? options.DefaultIdentityFile;
 
-            sb.AppendLine($"Host {alias}");
-            sb.AppendLine($"  HostName {address}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"Host {alias}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"  HostName {address}");
 
             if (!string.IsNullOrWhiteSpace(user))
-                sb.AppendLine($"  User {user}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"  User {user}");
 
             if (port != 22)
-                sb.AppendLine($"  Port {port}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"  Port {port}");
 
             if (!string.IsNullOrWhiteSpace(identity))
-                sb.AppendLine($"  IdentityFile {identity}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"  IdentityFile {identity}");
 
             sb.AppendLine();
         }

@@ -30,7 +30,7 @@ public class SchemaConformanceTests {
         if (node is YamlScalarNode scalar) {
             // Try numeric
             if (int.TryParse(scalar.Value, out var i))
-                return i.ToString();
+                return i.ToString(CultureInfo.InvariantCulture);
 
             if (double.TryParse(scalar.Value, out var d))
                 return d.ToString(CultureInfo.InvariantCulture);
@@ -145,7 +145,7 @@ public class SchemaConformanceTests {
         }
 
         // Assert
-        if (failures.Any()) {
+        if (failures.Count > 0) {
             var message = string.Join(
                 $"{Environment.NewLine}--------------------{Environment.NewLine}",
                 failures);

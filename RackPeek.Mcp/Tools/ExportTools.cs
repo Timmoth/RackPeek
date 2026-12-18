@@ -77,7 +77,7 @@ public sealed class ExportTools(IServiceProvider services) {
                 ? await services.GetRequiredService<BuildPhysicalTopologyUseCase>().ExecuteAsync()
                 : await services.GetRequiredService<BuildLogicalGraphUseCase>().ExecuteAsync();
 
-            return new MermaidSerialiser().Serialise(graph);
+            return MermaidSerialiser.Serialise(graph);
         });
     }
 }
