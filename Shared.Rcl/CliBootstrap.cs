@@ -160,6 +160,10 @@ public static class CliBootstrap {
         app.Configure(config => {
             config.SetApplicationName("rpk");
             config.ValidateExamples();
+
+            // Without this an unknown or mistyped option is silently dropped and the
+            // command reports success having done nothing with it.
+            config.UseStrictParsing();
             config.SetApplicationVersion(RpkConstants.Version);
 
             config.SetExceptionHandler(HandleException);
