@@ -47,7 +47,7 @@ public class ResourceCollection {
         _inventory = new InventoryState(resources, connections);
 
     /// <summary>
-    ///     Whether the store has ever been read successfully. Guarded by
+    ///     Whether the last load succeeded. Guarded by
     ///     <see cref="FileLock" />. Write paths check it so a boot that survived an
     ///     unreadable config cannot later persist the empty in-memory collection over
     ///     the user's file.
@@ -312,6 +312,7 @@ public sealed class YamlResourceCollection(
     }
 
     private async Task LoadUnderLockAsync() {
+        resourceCollection.Loaded = false;
         var yaml = await fileStore.ReadAllTextAsync(filePath);
         resourceCollection.Fingerprint = Fingerprint(yaml);
 
@@ -408,11 +409,10 @@ public sealed class YamlResourceCollection(
 
     public Task UpdateAsync(Resource resource) {
         return UpdateWithLockAsync(list => {
-            var index = list.FindIndex(r => r.Name.Equals(resource.Name, StringComparison.OrdinalIgnoreCase));
-            if (index == -1) throw new InvalidOperationException("Not found.");
+            if (!list.Contains(resource))
+                throw new ConflictException("The inventory changed. Reload the resource and try again.");
 
             resource.Kind = GetKind(resource);
-            list[index] = resource;
         });
     }
 

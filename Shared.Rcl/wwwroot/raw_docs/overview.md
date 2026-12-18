@@ -6,6 +6,9 @@ RackPeek is a self-hosted CLI and web app for documenting home labs and small IT
 
 - Record hardware, systems, services, and physical connections.
 - Edit the same inventory from the CLI or web app.
+- Clone a resource under a new name with commands such as `rpk systems clone vm01 vm02`. The copy keeps the original's settings, including its IP address, and drops its discovery ID.
+- Zoom and pan diagrams on the Visualise page.
+- Add a commit message when saving changes to a connected Git repository in the web app.
 - Discover systems, Docker, Proxmox, OPNsense, and network services with the CLI, then review and import the results.
 - Export inventory for Ansible, SSH, hosts files, and topology diagrams.
 - Connect an MCP client to query and update inventory through the authenticated `/mcp` endpoint.

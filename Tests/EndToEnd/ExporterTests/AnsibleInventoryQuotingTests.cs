@@ -19,7 +19,7 @@ public class AnsibleInventoryQuotingTests(
         resources:
           - kind: Server
             name: "@web"
-            tags: [prod]
+            tags: ["on"]
             labels:
               ansible_host: 10.0.0.5
               ansible_var_mac: "52:54:00:11:22:33"
@@ -39,7 +39,7 @@ public class AnsibleInventoryQuotingTests(
     private async Task<string> InventoryAsync(string format) {
         await File.WriteAllTextAsync(Path.Combine(fs.Root, "config.yaml"), _config);
 
-        string[] args = ["ansible", "inventory", "--group-tags", "prod", "--format", format];
+        string[] args = ["ansible", "inventory", "--group-tags", "on", "--format", format];
         outputHelper.WriteLine($"rpk {string.Join(" ", args)}");
 
         var output = await YamlCliTestHost.RunAsync(args, fs.Root, outputHelper, "config.yaml");
@@ -48,6 +48,7 @@ public class AnsibleInventoryQuotingTests(
     }
 
     [Theory]
+    [InlineData("\"on\":")]
     [InlineData("mac: \"52:54:00:11:22:33\"")]
     [InlineData("window: \"12:30\"")]
     [InlineData("note: \"Reboot: 2am\"")]

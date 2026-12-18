@@ -40,7 +40,7 @@
                 }
                 else
                 {
-                    <span>—</span>
+                    <span>@(string.IsNullOrWhiteSpace(svc.Network?.Url) ? "—" : svc.Network.Url)</span>
                 }
             </span>
         </div>

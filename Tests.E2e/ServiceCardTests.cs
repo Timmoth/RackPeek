@@ -12,6 +12,33 @@ public class ServiceCardTests(
     private readonly ITestOutputHelper _output = output;
 
     [Fact]
+    public async Task Non_web_service_urls_are_text_on_the_card_and_list() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+        var name = $"svc-{Guid.NewGuid():N}";
+        const string address = "javascript:void(0)";
+        try {
+            var list = new ServicesListPom(page);
+            await list.GotoAsync(_fixture.BaseUrl);
+            await list.AddServiceAsync(name);
+            var card = new ServiceCardPom(page);
+            await card.BeginEditAsync(name);
+            await card.UrlInput(name).FillAsync(address);
+            await card.SaveAsync(name);
+            await Assertions.Expect(card.UrlValue(name)).ToHaveTextAsync(address);
+            Assert.Null(await card.UrlValue(name).GetAttributeAsync("href"));
+
+            await list.GotoAsync(_fixture.BaseUrl);
+            await Assertions.Expect(list.ServiceListItem(name)).ToContainTextAsync(address);
+            await Assertions.Expect(list.ServiceListItem(name).GetByRole(AriaRole.Link)).ToHaveCountAsync(1);
+            await list.OpenServiceAsync(name);
+            await card.DeleteAsync(name);
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
+
+    [Fact]
     public async Task Multiple_published_endpoints_are_visible_on_the_service_card() {
         await _fixture.WriteConfigAsync("""
             version: 5

@@ -214,20 +214,24 @@
                     @onkeyup="OnFieldKeyUp"
                     @bind="_edit.Url"/>
             }
-            else if (!string.IsNullOrWhiteSpace(EffectiveUrl))
+            else if (GetBrowsableHref() is { } webUrl)
             {
-                <a href="@EffectiveUrl"
+                <a href="@webUrl"
                    data-testid="service-url-value"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="text-emerald-400 hover:underline break-all">
-                    @EffectiveUrl
+                    @webUrl
                 </a>
 
                 @if (string.IsNullOrWhiteSpace(Service.Network?.Url))
                 {
                     <span class="text-zinc-500 text-xs ml-2">(derived)</span>
                 }
+            }
+            else if (!string.IsNullOrWhiteSpace(Service.Network?.Url))
+            {
+                <span data-testid="service-url-value" class="break-all">@Service.Network.Url</span>
             }
             else
             {
@@ -546,11 +550,6 @@
 
 @code
 {
-    private string? EffectiveUrl =>
-        !string.IsNullOrWhiteSpace(Service.Network?.Url)
-            ? Service.Network!.Url
-            : GetBrowsableHref();
-
     private string? EffectiveIp;
 
     protected override async Task OnParametersSetAsync()

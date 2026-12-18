@@ -157,7 +157,7 @@ public static class AnsibleInventoryGenerator {
 
         foreach (var group in model.Groups.Keys
                      .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) {
-            sb.AppendLine(CultureInfo.InvariantCulture, $"    {group}:");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    {YamlKey(group)}:");
             sb.AppendLine("      hosts:");
 
             foreach (HostEntry host in model.Groups[group]

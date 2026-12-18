@@ -32,7 +32,8 @@ public static class ServiceEndpoint {
     /// <summary>
     ///     A link a browser can actually follow, or null when it cannot.
     ///     <para>
-    ///         A URL somebody typed always wins. Failing that the scheme has to be
+    ///         A supplied web URL wins. Other supplied values are display text only.
+    ///         Without a URL the scheme has to be
     ///         inferred, and a port number is a convention rather than a promise — so this
     ///         answers only where the convention is a web one. SSH, SMB, MQTT, DNS and
     ///         anything uncurated get no link at all, which is more useful than an
@@ -49,7 +50,9 @@ public static class ServiceEndpoint {
             return null;
 
         if (!string.IsNullOrWhiteSpace(network.Url))
-            return network.Url;
+            return Uri.TryCreate(network.Url, UriKind.Absolute, out Uri? url) && url.Scheme is "http" or "https"
+                ? network.Url
+                : null;
 
         var ip = !string.IsNullOrWhiteSpace(network.Ip) ? network.Ip : fallbackIp;
 
