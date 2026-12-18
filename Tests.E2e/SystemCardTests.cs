@@ -151,6 +151,43 @@ public class SystemCardTests(
     }
 
     [Fact]
+    public async Task Enter_saves_the_edit_and_Escape_cancels_it() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+        var name = $"e2e-sys-enter-{Guid.NewGuid():N}"[..17];
+
+        try {
+            await page.GotoAsync($"{_fixture.BaseUrl}/systems/list");
+
+            var list = new SystemsListPom(page);
+            await list.AddSystemAsync(name);
+
+            await page.GotoAsync($"{_fixture.BaseUrl}/resources/systems/{name}");
+
+            var card = new SystemCardPom(page);
+            await card.AssertVisibleAsync(name);
+
+            await card.BeginEditAsync(name);
+            await card.IpInput(name).FillAsync("192.168.0.61");
+            await card.IpInput(name).PressAsync("Enter");
+
+            await Assertions.Expect(card.SaveButton(name)).Not.ToBeVisibleAsync();
+            await Assertions.Expect(card.IpValue(name)).ToContainTextAsync("192.168.0.61");
+
+            await card.BeginEditAsync(name);
+            await card.IpInput(name).FillAsync("10.0.0.1");
+            await card.IpInput(name).PressAsync("Escape");
+
+            await Assertions.Expect(card.SaveButton(name)).Not.ToBeVisibleAsync();
+            await Assertions.Expect(card.IpValue(name)).ToContainTextAsync("192.168.0.61");
+
+            await card.DeleteAsync(name);
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
+
+    [Fact]
     public async Task Saving_Without_Touching_Type_Persists_The_Displayed_Default() {
         (IBrowserContext context, IPage page) = await CreatePageAsync();
         var name = $"e2e-sys-type-{Guid.NewGuid():N}"[..16];

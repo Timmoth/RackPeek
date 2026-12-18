@@ -11,6 +11,7 @@
 <PageTitle>System Details</PageTitle>
 
 <ResourceBreadCrumbComponent
+    @key="@(_system?.Type)"
     ResourceType="ResourceType.System"
     ResourceName="@SystemName"/>
 
