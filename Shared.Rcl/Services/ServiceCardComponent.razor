@@ -79,9 +79,17 @@
             {
                 <input
                     data-testid="service-ip-input"
+                    aria-label="IP address"
+                    placeholder="@InheritedIpHint"
                     class="w-full px-3 py-2 rounded-md
-                   bg-zinc-800 text-zinc-100
-                   border border-zinc-600"
+                            bg-zinc-800 text-zinc-100
+                            border border-zinc-600
+                            placeholder-zinc-500
+                            focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                            hover:border-zinc-400
+                            transition-colors duration-150
+                            cursor-text"
+                    @onkeyup="OnFieldKeyUp"
                     @bind="_edit.Ip"/>
             }
             else if (!string.IsNullOrWhiteSpace(EffectiveIp))
@@ -96,6 +104,10 @@
                     }
                 </div>
             }
+            else
+            {
+                <div class="text-zinc-600">—</div>
+            }
         </div>
 
 
@@ -107,6 +119,8 @@
             {
                 <input type="number"
                        data-testid="service-port-input"
+                       aria-label="Port"
+                       @onkeyup="OnFieldKeyUp"
             class="w-full px-3 py-2 rounded-md
                             bg-zinc-800 text-zinc-100
                             border border-zinc-600
@@ -138,6 +152,10 @@
                     </div>
                 }
             }
+            else
+            {
+                <div class="text-zinc-600">—</div>
+            }
         </div>
 
 
@@ -149,7 +167,16 @@
             {
                 <input
                     data-testid="service-protocol-input"
-                    class="w-full px-3 py-2 rounded-md bg-zinc-800 text-zinc-100 border border-zinc-600"
+                    aria-label="Protocol"
+                    class="w-full px-3 py-2 rounded-md
+                            bg-zinc-800 text-zinc-100
+                            border border-zinc-600
+                            placeholder-zinc-500
+                            focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                            hover:border-zinc-400
+                            transition-colors duration-150
+                            cursor-text"
+                    @onkeyup="OnFieldKeyUp"
                     @bind="_edit.Protocol"/>
             }
             else if (!string.IsNullOrWhiteSpace(Service.Network?.Protocol))
@@ -158,6 +185,10 @@
                      data-testid="service-protocol-value">
                     @Service.Network!.Protocol
                 </div>
+            }
+            else
+            {
+                <div class="text-zinc-600">—</div>
             }
         </div>
 
@@ -170,7 +201,17 @@
             {
                 <input
                     data-testid="service-url-input"
-                    class="w-full px-3 py-2 rounded-md bg-zinc-800 text-zinc-100 border border-zinc-600"
+                    aria-label="URL"
+                    placeholder="@DerivedUrlHint"
+                    class="w-full px-3 py-2 rounded-md
+                            bg-zinc-800 text-zinc-100
+                            border border-zinc-600
+                            placeholder-zinc-500
+                            focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                            hover:border-zinc-400
+                            transition-colors duration-150
+                            cursor-text"
+                    @onkeyup="OnFieldKeyUp"
                     @bind="_edit.Url"/>
             }
             else if (!string.IsNullOrWhiteSpace(EffectiveUrl))
@@ -187,6 +228,10 @@
                 {
                     <span class="text-zinc-500 text-xs ml-2">(derived)</span>
                 }
+            }
+            else
+            {
+                <div class="text-zinc-600">—</div>
             }
         </div>
 
@@ -376,6 +421,22 @@
     {
         _isEditing = false;
     }
+
+    async Task OnFieldKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await Save();
+        else if (e.Key == "Escape")
+            Cancel();
+    }
+
+    private string? InheritedIpHint =>
+        string.IsNullOrWhiteSpace(Service.Network?.Ip) && EffectiveIp is not null
+            ? $"{EffectiveIp} (inherited from {Service.RunsOn[0]})"
+            : null;
+
+    private string? DerivedUrlHint =>
+        string.IsNullOrWhiteSpace(Service.Network?.Url) ? GetBrowsableHref() : null;
 
     bool _selectParentOpen;
     string? SelectedParentName;

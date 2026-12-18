@@ -165,6 +165,45 @@ public class ServiceCardTests(
         }
     }
 
+    [Fact]
+    public async Task Enter_saves_the_service_edit_and_Escape_cancels_it() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+        var name = $"e2e-svc-enter-{Guid.NewGuid():N}"[..17];
+
+        try {
+            await page.GotoAsync($"{_fixture.BaseUrl}/services/list");
+
+            var list = new ServicesListPom(page);
+            await list.AddServiceAsync(name);
+
+            if (!page.Url.Contains($"/resources/services/{name}",
+                    StringComparison.OrdinalIgnoreCase))
+                await list.OpenServiceAsync(name);
+
+            var card = new ServiceCardPom(page);
+            await card.AssertVisibleAsync(name);
+
+            await card.BeginEditAsync(name);
+            await card.PortInput(name).FillAsync("8443");
+            await card.PortInput(name).PressAsync("Enter");
+
+            await Assertions.Expect(card.EditButton(name)).ToBeVisibleAsync();
+            await Assertions.Expect(card.PortValue(name)).ToHaveTextAsync("8443");
+
+            await card.BeginEditAsync(name);
+            await card.PortInput(name).FillAsync("9999");
+            await card.PortInput(name).PressAsync("Escape");
+
+            await Assertions.Expect(card.EditButton(name)).ToBeVisibleAsync();
+            await Assertions.Expect(card.PortValue(name)).ToHaveTextAsync("8443");
+
+            await card.DeleteAsync(name);
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
+
     // =============================================================
     // Cancel Edit Test
     // =============================================================

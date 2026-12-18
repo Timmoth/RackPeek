@@ -22,7 +22,7 @@
     {
         @if (_service != null)
         {
-            <ServiceCardComponent Service="_service" OnDeleted="OnDeleted"/>
+            <ServiceCardComponent Service="_service" OnSave="Reload" OnDeleted="OnDeleted"/>
         }
     }
 </div>
@@ -40,6 +40,11 @@
         _loading = false;
     }
 
+
+    private async Task Reload(string _)
+    {
+        _service = await Repo.GetByNameAsync<Service>(ServiceName);
+    }
 
     private void OnDeleted(string obj)
     {
