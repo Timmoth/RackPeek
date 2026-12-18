@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Tests.E2e.PageObjectModels;
@@ -31,6 +33,22 @@ public class VisualisePom(IPage page) {
         => page.GetByTestId("visualise-export-source");
 
     // -------------------------------------------------
+    // Zoom
+    // -------------------------------------------------
+
+    public ILocator GraphSvg
+        => page.Locator("#visualise-graph-host svg");
+
+    public ILocator ZoomInButton(string view)
+        => page.GetByTestId($"visualise-graph-{view}-zoom-in");
+
+    public ILocator ZoomOutButton(string view)
+        => page.GetByTestId($"visualise-graph-{view}-zoom-out");
+
+    public ILocator ZoomFitButton(string view)
+        => page.GetByTestId($"visualise-graph-{view}-zoom-fit");
+
+    // -------------------------------------------------
     // High-Level Actions
     // -------------------------------------------------
 
@@ -50,5 +68,14 @@ public class VisualisePom(IPage page) {
     public async Task AssertExportsEnabledAsync() {
         await Assertions.Expect(ExportPngButton).ToBeEnabledAsync();
         await Assertions.Expect(ExportSourceButton).ToBeEnabledAsync();
+    }
+
+    public async Task AssertGraphRenderedAsync()
+        => await Assertions.Expect(GraphSvg).ToBeVisibleAsync();
+
+    public async Task AssertZoomScaleAsync(double expected) {
+        await Assertions.Expect(GraphSvg).ToHaveAttributeAsync(
+            "style",
+            new Regex($@"scale\({Regex.Escape(expected.ToString(CultureInfo.InvariantCulture))}\)"));
     }
 }
