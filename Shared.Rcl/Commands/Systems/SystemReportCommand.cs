@@ -25,6 +25,7 @@ public class SystemReportCommand(
             .AddColumn("Name")
             .AddColumn("Type")
             .AddColumn("OS")
+            .AddColumn(new TableColumn("IP").NoWrap())
             .AddColumn("Cores")
             .AddColumn("RAM (GB)")
             .AddColumn("Storage (GB)")
@@ -35,6 +36,7 @@ public class SystemReportCommand(
                 s.Name,
                 s.Type ?? "Unknown",
                 s.Os ?? "Unknown",
+                s.Ip ?? "Unknown",
                 s.Cores.ToString(CultureInfo.InvariantCulture),
                 s.RamGb.ToString(CultureInfo.InvariantCulture),
                 s.TotalStorageGb.ToString(CultureInfo.InvariantCulture),
