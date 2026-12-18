@@ -16,7 +16,7 @@
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
         <PackageReference Include="Microsoft.Playwright" Version="1.64.1" />
         <PackageReference Include="Microsoft.Playwright.Xunit" Version="1.64.1" />
-        <PackageReference Include="ModelContextProtocol" Version="2.3.0" />
+        <PackageReference Include="ModelContextProtocol" Version="2.4.1" />
         <PackageReference Include="Testcontainers" Version="4.16.0" />
         <PackageReference Include="xunit" Version="2.9.3" />
         <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">

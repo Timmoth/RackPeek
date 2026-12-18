@@ -1,5 +1,7 @@
+using Json.Schema;
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
 using RackPeek.Mcp.Tools;
 
 namespace Tests.Mcp;
@@ -88,5 +90,69 @@ public class ProtocolTests {
         await Task.WhenAll(
             first.CallOkAsync<ResourceList>("list_resources"),
             second.CallOkAsync<ResourceList>("list_resources"));
+    }
+
+    [Fact]
+    public async Task Every_structured_answer_matches_the_output_schema_its_tool_advertises() {
+        // A client may check structured content against the tool's output schema and refuse
+        // an answer that doesn't match; the TypeScript SDK's client does. Git is on, so that
+        // git_status answers from a real repository.
+        using var api = new McpFixture(TestData.Seed, new Dictionary<string, string?> {
+            ["GIT_TOKEN"] = "dummy-token-for-local-repo"
+        });
+        await using McpClient client = await api.ConnectAsync();
+
+        // One call for every tool that advertises an output schema. A new one fails the
+        // first assertion until it is added here.
+        var calls = new Dictionary<string, Dictionary<string, object?>> {
+            ["list_resources"] = new(),
+            ["get_resource"] = new() { ["name"] = "rack-server" },
+            ["search_resources"] = new() { ["query"] = "rack" },
+            ["get_summary"] = new(),
+            ["get_tree"] = new(),
+            ["list_connections"] = new(),
+            ["get_subnets"] = new(),
+            ["get_schema"] = new(),
+            ["upsert_resources"] = new() {
+                ["yaml"] = "version: 5\nresources:\n  - kind: Server\n    name: spare-server\n",
+                ["dryRun"] = true
+            },
+            ["edit_tags"] = new() { ["name"] = "rack-switch", ["add"] = new[] { "audited" } },
+            ["edit_labels"] = new() {
+                ["name"] = "rack-switch",
+                ["set"] = new Dictionary<string, string> { ["row"] = "a" }
+            },
+            ["export_ansible_inventory"] = new() { ["groupByTags"] = new[] { "prod" } },
+            ["export_ssh_config"] = new(),
+            ["export_hosts_file"] = new(),
+            ["git_status"] = new()
+        };
+
+        IList<McpClientTool> tools = await client.ListToolsAsync();
+        var withSchema = tools.Where(t => t.ProtocolTool.OutputSchema != null).ToList();
+
+        Assert.Equal(
+            calls.Keys.OrderBy(t => t, StringComparer.Ordinal),
+            withSchema.Select(t => t.Name).OrderBy(t => t, StringComparer.Ordinal));
+
+        var mismatches = new List<string>();
+
+        foreach (McpClientTool tool in withSchema) {
+            CallToolResult result = await client.CallToolAsync(tool.Name, calls[tool.Name]);
+
+            Assert.False(result.IsError == true, $"'{tool.Name}' failed: {McpTestExtensions.Text(result)}");
+            Assert.NotNull(result.StructuredContent);
+
+            EvaluationResults check = JsonSchema
+                .FromText(tool.ProtocolTool.OutputSchema!.Value.GetRawText())
+                .Evaluate(result.StructuredContent.Value, new EvaluationOptions { OutputFormat = OutputFormat.List });
+
+            foreach (EvaluationResults node in (check.Details ?? []).Prepend(check))
+                if (node.Errors != null)
+                    foreach (KeyValuePair<string, string> error in node.Errors)
+                        mismatches.Add($"{tool.Name} {node.InstanceLocation}: {error.Value}");
+        }
+
+        Assert.True(mismatches.Count == 0, string.Join(Environment.NewLine, mismatches));
     }
 }
