@@ -53,7 +53,7 @@ public class UpdateSystemUseCase(IResourceCollection repository) : IUseCase {
 
                     if (parentHardware == null) throw new NotFoundException($"Parent '{parent}' not found.");
                     if (parentHardware is not Hardware.Hardware and not SystemResource)
-                        throw new Exception("System cannot run on this resource.");
+                        throw new InvalidOperationException("System cannot run on this resource.");
 
                     if (!system.RunsOn.Contains(parent)) system.RunsOn.Add(parent);
                 }

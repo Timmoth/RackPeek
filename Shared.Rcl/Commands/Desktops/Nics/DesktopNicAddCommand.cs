@@ -27,7 +27,7 @@ public class DesktopNicAddSettings : CommandSettings {
 
 public class DesktopNicAddCommand(IServiceProvider provider)
     : AsyncCommand<DesktopNicAddSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DesktopNicAddSettings settings,
         CancellationToken cancellationToken) {

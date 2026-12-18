@@ -16,7 +16,7 @@ public class ServerDriveUpdateSettings : ServerNameSettings {
 
 public class ServerDriveUpdateCommand(IServiceProvider serviceProvider)
     : AsyncCommand<ServerDriveUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerDriveUpdateSettings settings,
         CancellationToken cancellationToken) {

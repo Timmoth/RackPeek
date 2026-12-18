@@ -3,13 +3,14 @@ using RackPeek.Domain.Resources.Switches;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Switches;
 
 public class SwitchReportCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken) {
+    public override async Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         SwitchHardwareReportUseCase useCase = scope.ServiceProvider.GetRequiredService<SwitchHardwareReportUseCase>();
 
@@ -36,7 +37,7 @@ public class SwitchReportCommand(
                 s.Model.EscapeMarkup(),
                 s.Managed ? "[green]yes[/]" : "[red]no[/]",
                 s.Poe ? "[green]yes[/]" : "[red]no[/]",
-                s.TotalPorts.ToString(),
+                s.TotalPorts.ToString(CultureInfo.InvariantCulture),
                 $"{s.MaxPortSpeedGb}G",
                 s.PortSummary.EscapeMarkup()
             );

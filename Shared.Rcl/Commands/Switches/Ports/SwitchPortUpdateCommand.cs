@@ -18,13 +18,13 @@ public class SwitchPortUpdateSettings : SwitchNameSettings {
 
 public class SwitchPortUpdateCommand(IServiceProvider sp)
     : AsyncCommand<SwitchPortUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, SwitchPortUpdateSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, SwitchPortUpdateSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IUpdatePortUseCase<Switch> useCase = scope.ServiceProvider.GetRequiredService<IUpdatePortUseCase<Switch>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Index, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port {s.Index} updated on switch '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port {settings.Index} updated on switch '{settings.Name}'.[/]");
         return 0;
     }
 }

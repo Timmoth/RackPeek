@@ -199,18 +199,30 @@
         // so the listener only exists while it's needed.
         if (_dropdownOpen && !_listenerRegistered)
         {
-            await JS.InvokeVoidAsync(
-                "rackpeekUi.registerOutsideDismiss",
-                _outsideDismissId,
-                _containerSelector,
-                _selfRef,
-                nameof(DismissDropdownFromJs));
-            _listenerRegistered = true;
+            try
+            {
+                await JS.InvokeVoidAsync(
+                    "rackpeekUi.registerOutsideDismiss",
+                    _outsideDismissId,
+                    _containerSelector,
+                    _selfRef,
+                    nameof(DismissDropdownFromJs));
+                _listenerRegistered = true;
+            }
+            catch (JSDisconnectedException)
+            {
+            }
         }
         else if (!_dropdownOpen && _listenerRegistered)
         {
-            await JS.InvokeVoidAsync("rackpeekUi.unregisterOutsideDismiss", _outsideDismissId);
-            _listenerRegistered = false;
+            try
+            {
+                await JS.InvokeVoidAsync("rackpeekUi.unregisterOutsideDismiss", _outsideDismissId);
+                _listenerRegistered = false;
+            }
+            catch (JSDisconnectedException)
+            {
+            }
         }
     }
 

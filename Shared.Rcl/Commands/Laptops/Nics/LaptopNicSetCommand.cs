@@ -8,7 +8,7 @@ namespace Shared.Rcl.Commands.Laptops.Nics;
 
 public class LaptopNicSetCommand(IServiceProvider provider)
     : AsyncCommand<LaptopNicSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         LaptopNicSetSettings settings,
         CancellationToken cancellationToken) {

@@ -13,7 +13,7 @@ public class FirewallAddSettings : CommandSettings {
 public class FirewallAddCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<FirewallAddSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         FirewallAddSettings settings,
         CancellationToken cancellationToken) {

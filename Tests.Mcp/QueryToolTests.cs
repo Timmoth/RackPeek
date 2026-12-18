@@ -131,8 +131,8 @@ public class QueryToolTests {
         SearchResults byIp = await client.CallOkAsync<SearchResults>(
             "search_resources", new Dictionary<string, object?> { ["query"] = "10.0.1.9" });
 
-        Assert.Equal("grafana", byName.Matches.First().Name);
-        Assert.Equal("prometheus", byIp.Matches.First().Name);
+        Assert.Equal("grafana", byName.Matches[0].Name);
+        Assert.Equal("prometheus", byIp.Matches[0].Name);
     }
 
     [Fact]

@@ -22,7 +22,7 @@ public sealed class DiscoverDockerSettings : DiscoverSettings {
 /// <summary>Reads the Docker Engine API and emits each published container as a Service.</summary>
 public sealed class DiscoverDockerCommand(IEnumerable<ISystemProbe> probes)
     : AsyncCommand<DiscoverDockerSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DiscoverDockerSettings settings,
         CancellationToken cancellationToken) {

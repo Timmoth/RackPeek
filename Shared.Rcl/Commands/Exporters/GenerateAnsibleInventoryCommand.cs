@@ -31,7 +31,7 @@ public sealed class GenerateAnsibleInventorySettings : CommandSettings {
 
 public sealed class GenerateAnsibleInventoryCommand(IServiceProvider provider)
     : AsyncCommand<GenerateAnsibleInventorySettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         GenerateAnsibleInventorySettings settings,
         CancellationToken cancellationToken) {
@@ -60,7 +60,7 @@ public sealed class GenerateAnsibleInventoryCommand(IServiceProvider provider)
             return -1;
         }
 
-        if (result.Warnings.Any()) {
+        if (result.Warnings.Count > 0) {
             AnsiConsole.MarkupLine("[yellow]Warnings:[/]");
             foreach (var warning in result.Warnings)
                 AnsiConsole.MarkupLine($"[yellow]- {Markup.Escape(warning)}[/]");
@@ -100,7 +100,7 @@ public sealed class GenerateAnsibleInventoryCommand(IServiceProvider provider)
                || raw.Equals("yml", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static IReadOnlyList<string> ParseCsv(string? raw) {
+    private static string[] ParseCsv(string? raw) {
         if (string.IsNullOrWhiteSpace(raw))
             return [];
 
@@ -110,7 +110,7 @@ public sealed class GenerateAnsibleInventoryCommand(IServiceProvider provider)
             .ToArray();
     }
 
-    private static IDictionary<string, string> ParseGlobalVars(string[] vars) {
+    private static Dictionary<string, string> ParseGlobalVars(string[] vars) {
         var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var entry in vars ?? []) {

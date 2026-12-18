@@ -7,5 +7,5 @@ public class ImportYamlRequest {
     public object? Json { get; set; }
     public MergeMode Mode { get; set; } = MergeMode.Merge;
 
-    public bool DryRun { get; set; } = false;
+    public bool DryRun { get; set; }
 }

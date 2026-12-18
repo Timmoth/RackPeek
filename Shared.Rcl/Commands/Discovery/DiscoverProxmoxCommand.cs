@@ -50,7 +50,7 @@ public sealed class DiscoverProxmoxSettings : DiscoverSettings {
 ///     together — which is the part that is tedious to type by hand.
 /// </summary>
 public sealed class DiscoverProxmoxCommand : AsyncCommand<DiscoverProxmoxSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DiscoverProxmoxSettings settings,
         CancellationToken cancellationToken) {

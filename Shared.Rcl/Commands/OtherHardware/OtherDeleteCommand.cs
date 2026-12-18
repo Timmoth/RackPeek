@@ -12,7 +12,7 @@ public class OtherNameSettings : CommandSettings {
 
 public class OtherDeleteCommand(IServiceProvider provider)
     : AsyncCommand<OtherNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         OtherNameSettings settings,
         CancellationToken cancellationToken) {

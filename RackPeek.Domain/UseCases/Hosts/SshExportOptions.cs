@@ -2,6 +2,7 @@ using System.Text;
 using RackPeek.Domain.Persistence;
 using RackPeek.Domain.Resources;
 using RackPeek.Domain.Resources.SystemResources;
+using System.Globalization;
 
 namespace RackPeek.Domain.UseCases.Hosts;
 
@@ -42,7 +43,7 @@ public static class HostsFileGenerator {
         }
 
         foreach (Resource r in resources.OrderBy(x => x.Name)) {
-            if (options.IncludeTags.Any()) {
+            if (options.IncludeTags.Count > 0) {
                 var tags = r.Tags ?? [];
                 if (!options.IncludeTags.Any(t =>
                         tags.Contains(t, StringComparer.OrdinalIgnoreCase)))
@@ -57,7 +58,7 @@ public static class HostsFileGenerator {
             if (!string.IsNullOrWhiteSpace(options.DomainSuffix))
                 hostName = $"{hostName}.{options.DomainSuffix.Trim('.')}";
 
-            sb.AppendLine($"{address} {hostName}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"{address} {hostName}");
         }
 
         if (sb.Length == 0)

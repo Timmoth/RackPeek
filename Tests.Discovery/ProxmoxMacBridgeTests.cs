@@ -105,7 +105,7 @@ public class ProxmoxMacBridgeTests {
         Assert.Contains("rpk1:pve:", stored);
         Assert.Contains("ip: 192.168.1.178", stored);
         Assert.Contains("os: Linux", stored);
-        Assert.DoesNotContain(response.Added, name => name.StartsWith("docker-01"));
+        Assert.DoesNotContain(response.Added, name => name.StartsWith("docker-01", StringComparison.Ordinal));
         Fixture.AssertConformsToSchema(stored);
 
         // And a rescan afterwards still lands on that same card via the MAC.

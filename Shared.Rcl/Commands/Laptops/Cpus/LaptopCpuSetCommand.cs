@@ -31,7 +31,7 @@ public class LaptopCpuSetSettings : CommandSettings {
 
 public class LaptopCpuSetCommand(IServiceProvider provider)
     : AsyncCommand<LaptopCpuSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         LaptopCpuSetSettings settings,
         CancellationToken cancellationToken) {

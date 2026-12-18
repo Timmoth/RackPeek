@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RackPeek.Domain.Resources.Services.UseCases;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Services;
 
@@ -22,20 +23,20 @@ public class ServiceSubnetsCommand(
         var filledBar = new string('█', filled);
         var emptyBar = new string('░', empty);
 
-        return $"[{color.ToString().ToLower()}]{filledBar}[/]{emptyBar} {fullness:0}%";
+        return $"[{color.ToString().ToLowerInvariant()}]{filledBar}[/]{emptyBar} {fullness:0}%";
     }
 
     private static uint IpToUInt32(string ip) {
         var parts = ip.Split('.');
         return (uint)(
-            (int.Parse(parts[0]) << 24) |
-            (int.Parse(parts[1]) << 16) |
-            (int.Parse(parts[2]) << 8) |
-            int.Parse(parts[3]));
+            (int.Parse(parts[0], CultureInfo.InvariantCulture) << 24) |
+            (int.Parse(parts[1], CultureInfo.InvariantCulture) << 16) |
+            (int.Parse(parts[2], CultureInfo.InvariantCulture) << 8) |
+            int.Parse(parts[3], CultureInfo.InvariantCulture));
     }
 
 
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         Settings settings,
         CancellationToken cancellationToken) {
@@ -86,7 +87,7 @@ public class ServiceSubnetsCommand(
         subnets = subnets
             .OrderByDescending(s => {
                 var parts = s.Cidr.Split('/');
-                var prefix = int.Parse(parts[1]);
+                var prefix = int.Parse(parts[1], CultureInfo.InvariantCulture);
                 var alloc = Math.Pow(2, 32 - prefix) - 2;
                 return alloc <= 0 ? 0 : s.Count / alloc;
             })
@@ -105,7 +106,7 @@ public class ServiceSubnetsCommand(
 
         foreach (SubnetSummary subnet in subnets) {
             var parts = subnet.Cidr.Split('/');
-            var prefix = int.Parse(parts[1]);
+            var prefix = int.Parse(parts[1], CultureInfo.InvariantCulture);
 
             // allocatable addresses
             var alloc = Math.Pow(2, 32 - prefix) - 2;
@@ -114,7 +115,7 @@ public class ServiceSubnetsCommand(
 
             var bar = BuildUtilizationBar(fullness);
 
-            subnetTable.AddRow(subnet.Cidr, subnet.Count.ToString(), bar);
+            subnetTable.AddRow(subnet.Cidr, subnet.Count.ToString(CultureInfo.InvariantCulture), bar);
         }
 
         AnsiConsole.Write(subnetTable);

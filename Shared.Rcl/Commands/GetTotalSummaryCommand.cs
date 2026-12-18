@@ -5,11 +5,12 @@ using RackPeek.Domain.Resources.SystemResources.UseCases;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands;
 
 public class GetTotalSummaryCommand(IServiceProvider provider) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         CancellationToken cancellationToken) {
         using IServiceScope scope = provider.CreateScope();
@@ -82,10 +83,10 @@ public class GetTotalSummaryCommand(IServiceProvider provider) : AsyncCommand {
             .AddColumn()
             .AddColumn();
 
-        grid.AddRow("[bold]Systems[/]", systemSummary.TotalSystems.ToString());
-        grid.AddRow("[bold]Services[/]", serviceSummary.TotalServices.ToString());
-        grid.AddRow("[bold]Service IPs[/]", serviceSummary.TotalIpAddresses.ToString());
-        grid.AddRow("[bold]Hardware[/]", hardwareSummary.TotalHardware.ToString());
+        grid.AddRow("[bold]Systems[/]", systemSummary.TotalSystems.ToString(CultureInfo.InvariantCulture));
+        grid.AddRow("[bold]Services[/]", serviceSummary.TotalServices.ToString(CultureInfo.InvariantCulture));
+        grid.AddRow("[bold]Service IPs[/]", serviceSummary.TotalIpAddresses.ToString(CultureInfo.InvariantCulture));
+        grid.AddRow("[bold]Hardware[/]", hardwareSummary.TotalHardware.ToString(CultureInfo.InvariantCulture));
 
         AnsiConsole.Write(
             new Panel(grid)
@@ -106,10 +107,10 @@ public class GetTotalSummaryCommand(IServiceProvider provider) : AsyncCommand {
             .AddColumn("Count");
 
         foreach ((var type, var count) in systemSummary.SystemsByType)
-            table.AddRow("Type", type.EscapeMarkup(), count.ToString());
+            table.AddRow("Type", type.EscapeMarkup(), count.ToString(CultureInfo.InvariantCulture));
 
         foreach ((var os, var count) in systemSummary.SystemsByOs)
-            table.AddRow("OS", os.EscapeMarkup(), count.ToString());
+            table.AddRow("OS", os.EscapeMarkup(), count.ToString(CultureInfo.InvariantCulture));
 
         AnsiConsole.Write(table);
     }
@@ -125,7 +126,7 @@ public class GetTotalSummaryCommand(IServiceProvider provider) : AsyncCommand {
             .AddColumn("Count");
 
         foreach ((var kind, var count) in hardwareSummary.HardwareByKind)
-            table.AddRow(kind.EscapeMarkup(), count.ToString());
+            table.AddRow(kind.EscapeMarkup(), count.ToString(CultureInfo.InvariantCulture));
 
         AnsiConsole.Write(table);
     }

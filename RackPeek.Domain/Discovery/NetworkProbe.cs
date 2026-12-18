@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Security;
@@ -86,6 +87,8 @@ public sealed class NetworkProbe : INetworkProbe {
         }
     }
 
+    [SuppressMessage("Security", "CA5359",
+        Justification = "Homelab devices are self-signed; the certificate is read for identification, never trusted.")]
     public async Task<string?> ReadTlsSubjectAsync(
         string ip,
         int port,
@@ -147,6 +150,8 @@ public sealed class NetworkProbe : INetworkProbe {
         }
     }
 
+    [SuppressMessage("Security", "CA5359",
+        Justification = "Homelab devices are self-signed; the certificate is read for identification, never trusted.")]
     public async Task<string?> ReadHttpHeadAsync(
         string ip,
         int port,

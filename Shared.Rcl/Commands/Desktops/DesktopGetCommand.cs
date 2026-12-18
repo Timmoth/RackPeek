@@ -4,12 +4,13 @@ using RackPeek.Domain.UseCases;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Desktops;
 
 public class DesktopGetCommand(IServiceProvider provider)
     : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         CancellationToken cancellationToken) {
         using IServiceScope scope = provider.CreateScope();
@@ -37,11 +38,11 @@ public class DesktopGetCommand(IServiceProvider provider)
             table.AddRow(
                 d.Name.EscapeMarkup(),
                 (d.Model ?? "Unknown").EscapeMarkup(),
-                (d.Cpus?.Count ?? 0).ToString(),
+                (d.Cpus?.Count ?? 0).ToString(CultureInfo.InvariantCulture),
                 d.Ram == null ? "None" : $"{d.Ram.Size}GB",
-                (d.Drives?.Count ?? 0).ToString(),
-                (d.Ports?.Count ?? 0).ToString(),
-                (d.Gpus?.Count ?? 0).ToString()
+                (d.Drives?.Count ?? 0).ToString(CultureInfo.InvariantCulture),
+                (d.Ports?.Count ?? 0).ToString(CultureInfo.InvariantCulture),
+                (d.Gpus?.Count ?? 0).ToString(CultureInfo.InvariantCulture)
             );
 
         AnsiConsole.Write(table);

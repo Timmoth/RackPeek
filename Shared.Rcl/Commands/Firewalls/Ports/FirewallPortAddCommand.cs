@@ -14,13 +14,13 @@ public class FirewallPortAddSettings : FirewallNameSettings {
 
 public class FirewallPortAddCommand(IServiceProvider sp)
     : AsyncCommand<FirewallPortAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, FirewallPortAddSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, FirewallPortAddSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IAddPortUseCase<Firewall> useCase = scope.ServiceProvider.GetRequiredService<IAddPortUseCase<Firewall>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port added to firewall '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port added to firewall '{settings.Name}'.[/]");
         return 0;
     }
 }

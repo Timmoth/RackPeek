@@ -12,7 +12,7 @@ public class ServerDriveRemoveSettings : ServerNameSettings {
 
 public class ServerDriveRemoveCommand(IServiceProvider serviceProvider)
     : AsyncCommand<ServerDriveRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerDriveRemoveSettings settings,
         CancellationToken cancellationToken) {

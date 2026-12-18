@@ -1,6 +1,7 @@
 using System.Text;
 using RackPeek.Domain.Resources;
 using RackPeek.Domain.Resources.SystemResources;
+using System.Globalization;
 
 namespace RackPeek.Domain.UseCases.Ansible;
 
@@ -111,14 +112,14 @@ public static class AnsibleInventoryGenerator {
 
             foreach (KeyValuePair<string, string> kvp in options.GlobalVars
                          .OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
-                sb.AppendLine($"{kvp.Key}={EscapeIniValue(kvp.Value)}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"{kvp.Key}={EscapeIniValue(kvp.Value)}");
 
             sb.AppendLine();
         }
 
         foreach (var group in model.Groups.Keys
                      .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) {
-            sb.AppendLine($"[{group}]");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"[{group}]");
 
             foreach (HostEntry host in model.Groups[group]
                          .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)) {
@@ -126,7 +127,7 @@ public static class AnsibleInventoryGenerator {
 
                 foreach (KeyValuePair<string, string> kvp in host.Vars
                              .OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
-                    sb.Append($" {kvp.Key}={EscapeIniValue(kvp.Value)}");
+                    sb.Append(CultureInfo.InvariantCulture, $" {kvp.Key}={EscapeIniValue(kvp.Value)}");
 
                 sb.AppendLine();
             }
@@ -148,23 +149,23 @@ public static class AnsibleInventoryGenerator {
             sb.AppendLine("  vars:");
             foreach (KeyValuePair<string, string> kvp in options.GlobalVars
                          .OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
-                sb.AppendLine($"    {kvp.Key}: {kvp.Value}");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"    {kvp.Key}: {kvp.Value}");
         }
 
         sb.AppendLine("  children:");
 
         foreach (var group in model.Groups.Keys
                      .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) {
-            sb.AppendLine($"    {group}:");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"    {group}:");
             sb.AppendLine("      hosts:");
 
             foreach (HostEntry host in model.Groups[group]
                          .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)) {
-                sb.AppendLine($"        {host.Name}:");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"        {host.Name}:");
 
                 foreach (KeyValuePair<string, string> kvp in host.Vars
                              .OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
-                    sb.AppendLine($"          {kvp.Key}: {kvp.Value}");
+                    sb.AppendLine(CultureInfo.InvariantCulture, $"          {kvp.Key}: {kvp.Value}");
             }
         }
 

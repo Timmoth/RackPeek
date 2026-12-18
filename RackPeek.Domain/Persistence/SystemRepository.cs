@@ -28,26 +28,18 @@ public class YamlSystemRepository(IResourceCollection resources) : ISystemReposi
         var os = Normalize(osFilter);
 
         if (type != null)
-            query = query.Where(x => x.Type != null && x.Type.Equals(type, StringComparison.CurrentCultureIgnoreCase));
+            query = query.Where(x => x.Type != null && x.Type.Equals(type, StringComparison.OrdinalIgnoreCase));
 
         if (os != null)
-            query = query.Where(x => x.Os != null && x.Os.Equals(os, StringComparison.CurrentCultureIgnoreCase));
+            query = query.Where(x => x.Os != null && x.Os.Equals(os, StringComparison.OrdinalIgnoreCase));
 
         var results = query.ToList();
         return Task.FromResult<IReadOnlyList<SystemResource>>(results);
     }
 
-    public Task<IReadOnlyList<SystemResource>> GetByPhysicalHostAsync(string physicalHostName) {
-        var physicalHostNameLower = physicalHostName.ToLower().Trim();
-        var results = resources.SystemResources
-            .Where(s => s.RunsOn.Select(sys => sys.ToLower().Equals(physicalHostNameLower)).ToList().Count > 0)
-            .ToList();
-        return Task.FromResult<IReadOnlyList<SystemResource>>(results);
-    }
-
     public Task<IReadOnlyList<SystemResource>> GetAllAsync() => Task.FromResult(resources.SystemResources);
 
-    private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLower();
+    private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant();
 
 
     public Task<SystemResource?> GetByNameAsync(string name) =>

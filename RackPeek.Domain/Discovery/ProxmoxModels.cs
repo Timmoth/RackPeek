@@ -447,7 +447,7 @@ public static class ProxmoxResponseParser {
             .ToList();
     }
 
-    private static IEnumerable<JsonElement> Data(string json) {
+    private static List<JsonElement> Data(string json) {
         using var document = JsonDocument.Parse(json);
 
         if (!document.RootElement.TryGetProperty("data", out JsonElement data)

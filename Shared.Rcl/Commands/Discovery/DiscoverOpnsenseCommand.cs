@@ -60,7 +60,7 @@ public sealed class DiscoverOpnsenseSettings : DiscoverSettings {
 ///     </para>
 /// </summary>
 public sealed class DiscoverOpnsenseCommand : AsyncCommand<DiscoverOpnsenseSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DiscoverOpnsenseSettings settings,
         CancellationToken cancellationToken) {

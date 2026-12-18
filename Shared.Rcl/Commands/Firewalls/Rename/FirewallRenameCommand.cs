@@ -14,7 +14,7 @@ public class FirewallRenameSettings : FirewallNameSettings {
 public class FirewallRenameCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<FirewallRenameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         FirewallRenameSettings settings,
         CancellationToken cancellationToken) {

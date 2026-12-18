@@ -51,6 +51,7 @@ public class McpE2eTests : IAsyncLifetime {
 
     public async Task DisposeAsync() {
         if (_client != null) await _client.DisposeAsync();
+        _http?.Dispose();
         if (_container != null) await _container.DisposeAsync();
     }
 
@@ -61,7 +62,7 @@ public class McpE2eTests : IAsyncLifetime {
         Assert.False(result.IsError == true, $"'{tool}' failed: {text}");
 
         return result.StructuredContent
-               ?? JsonDocument.Parse(JsonSerializer.Serialize(new { text })).RootElement;
+               ?? JsonElement.Parse(JsonSerializer.Serialize(new { text }));
     }
 
     [Fact]

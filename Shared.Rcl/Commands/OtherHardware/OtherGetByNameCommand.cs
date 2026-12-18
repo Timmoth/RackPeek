@@ -7,7 +7,7 @@ namespace Shared.Rcl.Commands.OtherHardware;
 
 public class OtherGetByNameCommand(IServiceProvider provider)
     : AsyncCommand<OtherNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         OtherNameSettings settings,
         CancellationToken cancellationToken) {

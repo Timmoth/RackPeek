@@ -9,9 +9,7 @@ public sealed class WasmTextFileStore(
     private const string _prefix = "rackpeek:file:";
 
     public async Task<bool> ExistsAsync(string path) {
-        var value = await js.InvokeAsync<string?>(
-            "rackpeekStorage.get",
-            Key(path));
+        var value = await GetStoredAsync(path);
 
         return !string.IsNullOrWhiteSpace(value);
     }
@@ -20,9 +18,7 @@ public sealed class WasmTextFileStore(
     public async Task<string> ReadAllTextAsync(string path) {
         Console.WriteLine($"WASM store read: {path}");
 
-        var value = await js.InvokeAsync<string?>(
-            "rackpeekStorage.get",
-            Key(path));
+        var value = await GetStoredAsync(path);
 
         if (!string.IsNullOrWhiteSpace(value)) {
             Console.WriteLine("Loaded from browser storage");
@@ -49,10 +45,26 @@ public sealed class WasmTextFileStore(
 
 
     public async Task WriteAllTextAsync(string path, string contents) {
-        await js.InvokeVoidAsync(
-            "rackpeekStorage.set",
-            Key(path),
-            contents);
+        try {
+            await js.InvokeVoidAsync(
+                "rackpeekStorage.set",
+                Key(path),
+                contents);
+        }
+        catch (JSException ex) {
+            throw new IOException($"Browser storage write failed for '{path}'.", ex);
+        }
+    }
+
+    private async Task<string?> GetStoredAsync(string path) {
+        try {
+            return await js.InvokeAsync<string?>(
+                "rackpeekStorage.get",
+                Key(path));
+        }
+        catch (JSException ex) {
+            throw new IOException($"Browser storage read failed for '{path}'.", ex);
+        }
     }
 
     private static string Key(string path) => _prefix + path;

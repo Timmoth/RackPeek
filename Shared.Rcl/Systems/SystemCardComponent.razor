@@ -495,14 +495,12 @@
         }
 
         System = await GetByNameUseCase.ExecuteAsync(System.Name);
-        StateHasChanged();
     }
 
     async Task HandleDriveDelete(Drive drive)
     {
         await RemoveDriveUseCase.ExecuteAsync(System.Name, _editingDriveIndex);
         System = await GetByNameUseCase.ExecuteAsync(System.Name);
-        StateHasChanged();
     }
 
     #endregion

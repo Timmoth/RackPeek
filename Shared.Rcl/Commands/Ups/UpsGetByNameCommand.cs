@@ -2,12 +2,13 @@ using Microsoft.Extensions.DependencyInjection;
 using RackPeek.Domain.Resources.UpsUnits;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Ups;
 
 public class UpsGetByNameCommand(IServiceProvider provider)
     : AsyncCommand<UpsNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         UpsNameSettings settings,
         CancellationToken cancellationToken) {
@@ -17,7 +18,7 @@ public class UpsGetByNameCommand(IServiceProvider provider)
         UpsDescription ups = await useCase.ExecuteAsync(settings.Name);
 
         AnsiConsole.MarkupLine(
-            $"[green]{ups.Name}[/]  Model: {ups.Model ?? "Unknown"}, VA: {ups.Va?.ToString() ?? "Unknown"}");
+            $"[green]{ups.Name}[/]  Model: {ups.Model ?? "Unknown"}, VA: {ups.Va?.ToString(CultureInfo.InvariantCulture) ?? "Unknown"}");
 
         return 0;
     }

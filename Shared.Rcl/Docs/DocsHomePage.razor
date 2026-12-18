@@ -205,7 +205,13 @@
         if (!string.IsNullOrWhiteSpace(fragment))
         {
             var anchor = fragment.TrimStart('#');
-            await JS.InvokeVoidAsync("scrollToAnchor", anchor);
+            try
+            {
+                await JS.InvokeVoidAsync("scrollToAnchor", anchor);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
         }
     }
 

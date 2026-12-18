@@ -15,13 +15,13 @@ public class FirewallPortUpdateSettings : FirewallNameSettings {
 
 public class FirewallPortUpdateCommand(IServiceProvider sp)
     : AsyncCommand<FirewallPortUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, FirewallPortUpdateSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, FirewallPortUpdateSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IUpdatePortUseCase<Firewall> useCase = scope.ServiceProvider.GetRequiredService<IUpdatePortUseCase<Firewall>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Index, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port {s.Index} updated on firewall '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port {settings.Index} updated on firewall '{settings.Name}'.[/]");
         return 0;
     }
 }

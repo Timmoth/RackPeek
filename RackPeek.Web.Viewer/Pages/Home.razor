@@ -204,8 +204,6 @@
     private string? _topologySource;
     private string? _logicalSource;
 
-    private static readonly MermaidSerialiser _serialiser = new();
-
     // Shared card chrome — defined once so every card looks identical.
     // Card height is set by the parent grid's `auto-rows-[20rem]`; cards
     // that span multiple rows (e.g. diagram cards with `row-span-2`) get
@@ -230,8 +228,8 @@
         _system = systemTask.Result;
         _service = serviceTask.Result;
         _hardware = hardwareTask.Result;
-        _topologySource = _serialiser.Serialise(topologyTask.Result);
-        _logicalSource = _serialiser.Serialise(logicalTask.Result);
+        _topologySource = MermaidSerialiser.Serialise(topologyTask.Result);
+        _logicalSource = MermaidSerialiser.Serialise(logicalTask.Result);
 
         _loading = false;
     }

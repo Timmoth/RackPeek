@@ -108,10 +108,10 @@ public static class ServiceCollectionExtensions {
         services.AddScoped(typeof(IRemovePortUseCase<>), typeof(RemovePortUseCase<>));
         services.AddScoped(typeof(IUpdatePortUseCase<>), typeof(UpdatePortUseCase<>));
 
-        services.AddScoped(typeof(IAddConnectionUseCase), typeof(AddConnectionUseCase));
-        services.AddScoped(typeof(IGetConnectionForPortUseCase), typeof(GetConnectionForPortUseCase));
-        services.AddScoped(typeof(IGetConnectionsForResourceUseCase), typeof(GetConnectionsForResourceUseCase));
-        services.AddScoped(typeof(IRemoveConnectionUseCase), typeof(RemoveConnectionUseCase));
+        services.AddScoped<IAddConnectionUseCase, AddConnectionUseCase>();
+        services.AddScoped<IGetConnectionForPortUseCase, GetConnectionForPortUseCase>();
+        services.AddScoped<IGetConnectionsForResourceUseCase, GetConnectionsForResourceUseCase>();
+        services.AddScoped<IRemoveConnectionUseCase, RemoveConnectionUseCase>();
 
 
         IEnumerable<Type>? usecases = Assembly.GetAssembly(typeof(IUseCase))

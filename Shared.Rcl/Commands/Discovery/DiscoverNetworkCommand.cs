@@ -65,7 +65,7 @@ public sealed class DiscoverNetworkSettings : DiscoverSettings {
         return base.Validate();
     }
 
-    private static IReadOnlyList<int>? ParsePorts(string list) {
+    private static List<int>? ParsePorts(string list) {
         var ports = new List<int>();
 
         foreach (var part in list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
@@ -86,7 +86,7 @@ public sealed class DiscoverNetworkSettings : DiscoverSettings {
 /// </summary>
 public sealed class DiscoverNetworkCommand(INetworkProbe probe)
     : AsyncCommand<DiscoverNetworkSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DiscoverNetworkSettings settings,
         CancellationToken cancellationToken) {

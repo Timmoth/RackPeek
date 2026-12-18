@@ -138,7 +138,6 @@
                 break;
         }
 
-        StateHasChanged();
     }
 
     private async Task ExecuteCommand()
@@ -222,7 +221,13 @@
     private async Task ScrollToBottom()
     {
         await Task.Delay(10);
-        await JS.InvokeVoidAsync("consoleEmulatorScroll", _outputDiv);
+        try
+        {
+            await JS.InvokeVoidAsync("consoleEmulatorScroll", _outputDiv);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
     }
 
     private async Task CursorBlinkLoop()

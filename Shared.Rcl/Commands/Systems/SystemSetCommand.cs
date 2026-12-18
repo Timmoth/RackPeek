@@ -28,7 +28,7 @@ public class SystemSetSettings : ServerNameSettings {
 public class SystemSetCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<SystemSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         SystemSetSettings settings,
         CancellationToken cancellationToken) {
