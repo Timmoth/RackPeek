@@ -23,7 +23,7 @@ COMMANDS:
     routers         Manage network routers
     firewalls       Manage firewalls
     systems         Manage systems and their dependencies
-    accesspoints    Manage access points
+    accesspoints    Manage access points (short name: ap)
     ups             Manage UPS units
     other           Manage other hardware that doesn't fit an existing category
     desktops        Manage desktop computers and their components
@@ -1767,7 +1767,7 @@ OPTIONS:
 ## `rpk accesspoints`
 ```
 DESCRIPTION:
-Manage access points
+Manage access points (short name: ap)
 
 USAGE:
     rpk accesspoints [OPTIONS] <COMMAND>

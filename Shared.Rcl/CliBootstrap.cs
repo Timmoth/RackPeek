@@ -463,7 +463,7 @@ public static class CliBootstrap {
             // Access Points
             // ----------------------------
             config.AddBranch("accesspoints", ap => {
-                ap.SetDescription("Manage access points.");
+                ap.SetDescription("Manage access points (short name: ap).");
 
                 ap.AddCommand<AccessPointReportCommand>("summary")
                     .WithDescription("Show a hardware report for all access points.");
@@ -499,7 +499,7 @@ public static class CliBootstrap {
                     tag.AddCommand<TagRemoveCommand<AccessPoint>>("remove")
                         .WithDescription("Remove a tag from an access point.");
                 });
-            });
+            }).WithAlias("ap");
 
             // ----------------------------
             // UPS units
