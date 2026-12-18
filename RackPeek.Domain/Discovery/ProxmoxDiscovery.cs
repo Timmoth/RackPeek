@@ -11,8 +11,20 @@ namespace RackPeek.Domain.Discovery;
 ///         of unifying with a network scan.
 ///     </para>
 /// </summary>
+public sealed record ProxmoxReadResult(List<Resource> Resources, IReadOnlyList<string> Warnings);
+
 public static class ProxmoxDiscovery {
-    public static async Task<List<Resource>> ReadAsync(
+    /// <summary>
+    ///     Proxmox answers a token that may not see a guest with an empty list rather than
+    ///     an error, and a privilege-separated token (the default) has no permissions of
+    ///     its own. Nodes with no visible guests at all are the signature of that (#358).
+    /// </summary>
+    public const string NoGuestsVisibleWarning =
+        "Proxmox reported no guests on any node. If guests exist, the API token cannot see them: " +
+        "a token created with Privilege Separation (the default) needs its own permission, e.g. " +
+        "pveum aclmod / -token 'user@realm!tokenid' -role PVEAuditor";
+
+    public static async Task<ProxmoxReadResult> ReadAsync(
         IProxmoxClient client,
         CancellationToken cancellationToken = default) {
         var scope = await client.GetIdentityScopeAsync(cancellationToken);
@@ -63,7 +75,9 @@ public static class ProxmoxDiscovery {
             }
         }
 
-        return ProxmoxResourceMapper.ToResources(scope, nodes, guests);
+        List<string> warnings = nodes.Count > 0 && guests.Count == 0 ? [NoGuestsVisibleWarning] : [];
+
+        return new ProxmoxReadResult(ProxmoxResourceMapper.ToResources(scope, nodes, guests), warnings);
     }
 
     /// <summary>

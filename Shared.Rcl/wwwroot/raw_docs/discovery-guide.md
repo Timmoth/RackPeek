@@ -244,8 +244,19 @@ Plus the same `--push` / `--server` / `--api-key` / `--dry-run` options as above
 
 ### Making a token
 
-In the Proxmox UI: **Datacenter → Permissions → API Tokens → Add**. Give it a read-only
-role (`PVEAuditor` is enough) and clear "Privilege Separation" only if you need to.
+In the Proxmox UI: **Datacenter → Permissions → API Tokens → Add**. A read-only role
+(`PVEAuditor`) is enough.
+
+A token with **Privilege Separation** ticked (the default) does not inherit its user's
+permissions: grant the role to the token itself, or Proxmox shows it the nodes but none of
+the guests. The same from a shell:
+
+```bash
+pveum user token add root@pam rackpeek --privsep 1
+pveum aclmod / -token 'root@pam!rackpeek' -role PVEAuditor
+```
+
+If a run finds your nodes but reports no guests, `rpk` prints a warning pointing here.
 
 ```bash
 export RPK_PVE_TOKEN_ID='root@pam!rackpeek'
