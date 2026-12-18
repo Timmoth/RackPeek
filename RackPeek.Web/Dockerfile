@@ -48,12 +48,15 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Create shared config directory safely, plus an app-owned temp directory:
+# Create shared config directory safely, plus a private temp directory:
 # key persistence writes staging files via the process temp dir, and /tmp
-# can be unavailable in hardened/rootless Docker setups (#312).
+# can be unavailable in hardened/rootless Docker setups (#312). The temp
+# directory is world-writable with the sticky bit, like /tmp, because the
+# container may run as any user and group (`user: "1000:100"`, #351).
 RUN mkdir -p /app/config /app/tmp \
     && chown -R ${APP_UID}:0 /app/config /app/tmp \
-    && chmod -R g=u /app/config /app/tmp
+    && chmod -R g=u /app/config \
+    && chmod 1777 /app/tmp
 
 VOLUME ["/app/config"]
 
