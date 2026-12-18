@@ -6,12 +6,12 @@
 
 <PageTitle>@Title</PageTitle>
 
-<h1 class="text-lg text-zinc-100" data-testid="@($"{TestId}-page-title")">
-    @Title
-</h1>
-
 <div class="min-h-screen bg-zinc-950 text-zinc-200 font-mono p-6 space-y-6"
      data-testid="@($"{TestId}-page-root")">
+
+    <h1 class="text-lg text-zinc-100" data-testid="@($"{TestId}-page-title")">
+        @Title
+    </h1>
 
     <div data-testid="@($"{TestId}-add-section")">
         <AddResourceComponent TResource="TResource"
@@ -28,7 +28,7 @@
     else if (!ResourcesToRender.Any())
     {
         <div class="text-zinc-500" data-testid="@($"{TestId}-empty")">
-            no @ResourceKind.ToLower() found
+            No @Resource.KindToPlural(ResourceKind).ToLower() yet. Add one above.
         </div>
     }
     else
@@ -47,7 +47,8 @@
                         </div>
                     }
 
-                    <div class="space-y-4" data-testid="@($"{TestId}-group-list-{groupKey}")">
+                    <div class="@ListClass" data-testid="@($"{TestId}-group-list-{groupKey}")">
+                        @ListHeader
                         @foreach (var item in group)
                         {
                             @ItemTemplate(item)
@@ -67,6 +68,9 @@
 
     [Parameter] public RenderFragment AddSection { get; set; } = default!;
     [Parameter] public RenderFragment<TResource> ItemTemplate { get; set; } = default!;
+
+    [Parameter] public RenderFragment? ListHeader { get; set; }
+    [Parameter] public string ListClass { get; set; } = "space-y-4";
 
     [Parameter] public bool ShouldGroup { get; set; }
     [Parameter] public Func<TResource, string?> GroupBy { get; set; } = _ => null;

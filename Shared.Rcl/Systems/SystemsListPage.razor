@@ -4,30 +4,56 @@
 @using RackPeek.Domain.Resources.SystemResources.UseCases
 @inject NavigationManager Nav
 
-<!-- TODO: Get rid of First -->
 <ResourcesListComponent TResource="SystemResource"
                         Title="@PageTitle"
                         TestId="systems"
                         Resources="@Systems"
                         ShouldGroup="true"
-                        GroupBy="@(s => { return s.RunsOn.FirstOrDefault(); })"
+                        GroupBy="@(s => s.RunsOn.FirstOrDefault())"
+                        ListClass="border border-zinc-800 rounded divide-y divide-zinc-800 bg-zinc-900 text-sm"
                         OnCreated="NavigateToNewResource">
 
-    <ItemTemplate Context="systemResource">
-        <div data-testid=@($"systems-list-item-{systemResource.Name.Replace(" ", "-")}")>
-            <SystemCardComponent System="systemResource"
-                                 OnSave="UpdateSystem"
-                                 OnDeleted="Reload"/>
+    <ListHeader>
+        <div class="@RowGrid text-xs text-zinc-500 uppercase tracking-wider bg-zinc-900/60">
+            <span>Name</span>
+            <span class="hidden sm:block">Type</span>
+            <span class="hidden md:block">OS</span>
+            <span>IP</span>
+            <span class="hidden md:block text-right whitespace-nowrap">Cores · RAM</span>
+        </div>
+    </ListHeader>
+
+    <ItemTemplate Context="system">
+        <div data-testid=@($"systems-list-item-{system.Name.Replace(" ", "-")}")>
+            <NavLink href="@($"resources/systems/{Uri.EscapeDataString(system.Name)}")"
+                     class="@($"{RowGrid} text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200")"
+                     data-testid=@($"system-item-{system.Name.Replace(" ", "-")}")>
+                <span class="text-zinc-100 truncate">@system.Name</span>
+                <span class="hidden sm:block truncate">@Dash(system.Type)</span>
+                <span class="hidden md:block truncate">@Dash(system.Os)</span>
+                <span class="truncate">@Dash(system.Ip)</span>
+                <span class="hidden md:block text-right whitespace-nowrap">@CoresAndRam(system)</span>
+            </NavLink>
         </div>
     </ItemTemplate>
 
 </ResourcesListComponent>
 
 @code {
+    private const string RowGrid =
+        "grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-4 px-4 py-2";
+
+    private static string Dash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+
+    private static string CoresAndRam(SystemResource system)
+    {
+        var cores = system.Cores is { } c ? (c == 1 ? "1 core" : $"{c} cores") : null;
+        var ram = system.Ram is { } r ? $"{r:0.#} GB" : null;
+        return cores is null && ram is null ? "—" : string.Join(" · ", new[] { cores, ram }.Where(x => x is not null));
+    }
 
     [Inject] IResourceCollection Repo { get; set; } = default!;
     [Inject] ISystemRepository SystemRepo { get; set; } = default!;
-    [Inject] UpdateSystemUseCase UpdateSystemUseCase { get; set; } = default!;
 
     [Parameter]
     [SupplyParameterFromQuery(Name = "type")]
@@ -89,22 +115,6 @@
     private static string? Normalize(string? s)
     {
         return string.IsNullOrWhiteSpace(s) ? null : s.Trim();
-    }
-
-    private async Task UpdateSystem(SystemEditModel edit)
-    {
-        await UpdateSystemUseCase.ExecuteAsync(
-            edit.Name,
-            edit.Type,
-            edit.Os,
-            edit.Cores,
-            edit.Ram,
-            edit.Ip,
-            edit.RunsOn,
-            edit.Notes
-        );
-
-        await Reload();
     }
 
     private Task NavigateToNewResource(string name)
