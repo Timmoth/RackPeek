@@ -1,0 +1,6 @@
+version: 6
+resources:
+  - kind: Rack
+    name: lab-rack-01
+    totalU: 24
+    location: Garage
