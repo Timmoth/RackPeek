@@ -79,7 +79,11 @@ public sealed class GenerateAnsibleInventoryCommand(IServiceProvider provider)
         else {
             AnsiConsole.MarkupLine("[green]Generated Inventory:[/]");
             AnsiConsole.WriteLine();
-            AnsiConsole.Write(result.InventoryText);
+
+            // Raw write, not through Spectre's renderer: it reads {{ }} as format
+            // placeholders and word-wraps long lines, both of which corrupt a Jinja
+            // value (#347). The console's own writer keeps the web console working.
+            await AnsiConsole.Console.Profile.Out.Writer.WriteAsync(result.InventoryText.AsMemory(), cancellationToken);
         }
 
         return 0;

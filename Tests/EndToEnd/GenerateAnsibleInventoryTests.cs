@@ -216,7 +216,7 @@ resources:
         Assert.Contains("all:", output);
         Assert.Contains("children:", output);
         Assert.Contains("ansible-test-host:", output);
-        Assert.Contains("ansible_host: 172.16.0.100", output);
+        Assert.Contains("ansible_host: \"172.16.0.100\"", output);
         Assert.DoesNotContain("[all:vars]", output);
     }
 
@@ -403,8 +403,8 @@ resources:
             "--group-labels", "env");
 
         Assert.Contains("ansible-var-test:", output);
-        Assert.Contains("ansible_host: 10.0.0.50", output);
-        Assert.Contains("custom_var: custom_value", output);
+        Assert.Contains("ansible_host: \"10.0.0.50\"", output);
+        Assert.Contains("custom_var: \"custom_value\"", output);
         Assert.Contains("number: 42", output);
     }
 }
