@@ -375,9 +375,18 @@
     }
 
 
+    // A dangling endpoint (its resource was deleted or never existed) leaves the
+    // selection empty instead of indexing past the list.
+    int? IndexOfResource(string name)
+    {
+        var index = HardwareWithPorts.FindIndex(r =>
+            ((Resource)r).Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return index >= 0 ? index : null;
+    }
+
     void SeedSinglePortA(PortReference port)
     {
-        _resourceAIndex = HardwareWithPorts.FindIndex(r => ((Resource)r).Name == port.Resource);
+        _resourceAIndex = IndexOfResource(port.Resource);
 
         _groupAIndex = port.PortGroup;
 
@@ -387,7 +396,7 @@
 
     void SeedSinglePortB(PortReference port)
     {
-        _resourceBIndex = HardwareWithPorts.FindIndex(r => ((Resource)r).Name == port.Resource);
+        _resourceBIndex = IndexOfResource(port.Resource);
 
         _groupBIndex = port.PortGroup;
 

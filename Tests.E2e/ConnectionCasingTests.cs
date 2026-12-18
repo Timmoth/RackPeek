@@ -13,8 +13,7 @@ namespace Tests.E2e;
 ///     the port as unconnected — the card square stays grey with an "Available"
 ///     tooltip, and the details-page Ports panel shows "free" instead of a link
 ///     to the peer. Clicking the supposedly free port then crashes the Blazor
-///     circuit. Both tests fail on staging until the endpoint comparisons (or
-///     the stored casing) are fixed.
+///     circuit.
 /// </summary>
 public class ConnectionCasingTests(
     PlaywrightFixture fixture,
@@ -104,6 +103,42 @@ public class ConnectionCasingTests(
             await peerLink.First.ClickAsync();
             await Assertions.Expect(page).ToHaveURLAsync(
                 new Regex(Regex.Escape(Uri.EscapeDataString(switchB))));
+        }
+        catch (Exception) {
+            await DumpAsync(page);
+            throw;
+        }
+        finally {
+            await context.CloseAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Clicking_A_Case_Mismatched_Port_Opens_The_Connection_Without_Killing_The_Page() {
+        (IBrowserContext context, IPage page) = await CreatePageAsync();
+
+        var switchA = $"E2E-Cua-{Guid.NewGuid():N}"[..14];
+        var switchB = $"E2E-Cub-{Guid.NewGuid():N}"[..14];
+
+        try {
+            await SeedAsync(page, switchA, switchB);
+
+            await page.GotoAsync(
+                $"{_fixture.BaseUrl}/resources/hardware/{Uri.EscapeDataString(switchA)}");
+
+            var ports = new PortsPom(page);
+            await ports.Port("switch-ports", 0, 0).ClickAsync();
+
+            // The modal resolves each endpoint to an entry in its resource list. A
+            // case-sensitive lookup found nothing and threw, which terminated the
+            // Blazor circuit and left every control on the page dead.
+            ConnectionModalPom modal = ports.ConnectionModalFor("switch-ports");
+            await modal.AssertOpenAsync();
+            await Assertions.Expect(modal.ResourceASelect.Locator("option:checked")).ToHaveTextAsync(switchA);
+            await Assertions.Expect(modal.ResourceBSelect.Locator("option:checked")).ToHaveTextAsync(switchB);
+
+            await modal.CancelAsync();
+            await modal.AssertClosedAsync();
         }
         catch (Exception) {
             await DumpAsync(page);

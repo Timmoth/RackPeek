@@ -26,12 +26,12 @@ public class AddConnectionUseCase(IResourceCollection repository)
         ThrowIfInvalid.ResourceName(a.Resource);
         ThrowIfInvalid.ResourceName(b.Resource);
 
-        if (PortsMatch(a, b))
+        if (a.Matches(b))
             throw new InvalidOperationException(
                 "Cannot connect a port to itself.");
 
-        await ValidatePortReference(a);
-        await ValidatePortReference(b);
+        a.Resource = await ResolveCanonicalNameAsync(a);
+        b.Resource = await ResolveCanonicalNameAsync(b);
 
         // Overwrite behavior:
         // each PortReference may appear in only one connection,
@@ -49,7 +49,7 @@ public class AddConnectionUseCase(IResourceCollection repository)
         await repository.AddConnectionAsync(connection);
     }
 
-    private async Task ValidatePortReference(PortReference port) {
+    private async Task<string> ResolveCanonicalNameAsync(PortReference port) {
         Resource resource =
             await repository.GetByNameAsync<Resource>(port.Resource)
             ?? throw new NotFoundException($"Resource '{port.Resource}' not found.");
@@ -64,11 +64,7 @@ public class AddConnectionUseCase(IResourceCollection repository)
 
         if (port.PortIndex < 0 || port.PortIndex >= (group.Count ?? 0))
             throw new NotFoundException($"Port index {port.PortIndex} not found.");
-    }
 
-    private static bool PortsMatch(PortReference a, PortReference b) {
-        return a.Resource.Equals(b.Resource, StringComparison.OrdinalIgnoreCase)
-               && a.PortGroup == b.PortGroup
-               && a.PortIndex == b.PortIndex;
+        return resource.Name;
     }
 }
