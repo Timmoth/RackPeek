@@ -1,41 +1,93 @@
 ﻿@page "/services/list"
 @using RackPeek.Domain.Persistence
+@using RackPeek.Domain.Resources.SystemResources
 @inject NavigationManager Nav
+@inject IResourceCollection Repo
 
-<!-- TODO: Get rid of First -->
 <ResourcesListComponent TResource="Service"
                         Title="Services"
                         TestId="services"
-                        GroupBy="@(s =>
-                                 {
-                                     if (s.RunsOn is null) return "Unkown";
-                                     return s.RunsOn.FirstOrDefault();
-                                 })"
+                        Resources="@_services"
+                        GroupBy="@(s => s.RunsOn.FirstOrDefault())"
                         ShouldGroup="true"
+                        ListClass="border border-zinc-800 rounded divide-y divide-zinc-800 bg-zinc-900 text-sm"
                         OnCreated="NavigateToNewResource">
 
+    <ListHeader>
+        <div class="@RowGrid text-xs text-zinc-500 uppercase tracking-wider bg-zinc-900/60">
+            <span>Name</span>
+            <span>Address</span>
+            <span class="hidden md:block">Protocol</span>
+            <span class="hidden md:block">URL</span>
+        </div>
+    </ListHeader>
+
     <ItemTemplate Context="svc">
-        <div data-testid=@($"services-list-item-{svc.Name.Replace(" ", "-")}")>
-            <ServiceCardComponent Service="svc"
-                                  OnDeleted="Reload"/>
+        <div class="@($"{RowGrid} text-zinc-400 hover:bg-zinc-800/50")"
+             data-testid=@($"services-list-item-{svc.Name.Replace(" ", "-")}")>
+            <NavLink href="@($"resources/services/{Uri.EscapeDataString(svc.Name)}")"
+                     class="text-zinc-100 hover:text-emerald-300 truncate"
+                     data-testid=@($"service-item-{svc.Name.Replace(" ", "-")}")>
+                @svc.Name
+            </NavLink>
+            <span class="truncate">@Address(svc)</span>
+            <span class="hidden md:block truncate">@(svc.Network?.Protocol ?? "—")</span>
+            <span class="hidden md:block truncate">
+                @if (svc.BrowsableUrl(EffectiveIp(svc)) is { } url)
+                {
+                    <a href="@url" target="_blank" rel="noopener noreferrer"
+                       class="text-emerald-400 hover:text-emerald-300">@url</a>
+                }
+                else
+                {
+                    <span>—</span>
+                }
+            </span>
         </div>
     </ItemTemplate>
 
 </ResourcesListComponent>
 
 @code {
+    private const string RowGrid =
+        "grid grid-cols-[minmax(0,1.5fr)_minmax(0,1.5fr)] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,2fr)] gap-4 px-4 py-2";
 
-    [Inject] IResourceCollection Repo { get; set; } = default!;
+    private IReadOnlyList<Service>? _services;
+    private Dictionary<string, string?> _systemIps = new(StringComparer.OrdinalIgnoreCase);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _services = await Repo.GetAllOfTypeAsync<Service>();
+        _systemIps = (await Repo.GetAllOfTypeAsync<SystemResource>())
+            .GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().Ip, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private string? EffectiveIp(Service svc)
+    {
+        if (!string.IsNullOrWhiteSpace(svc.Network?.Ip))
+            return svc.Network.Ip;
+
+        return svc.RunsOn.Count == 1 && _systemIps.TryGetValue(svc.RunsOn[0], out var ip) ? ip : null;
+    }
+
+    private string Address(Service svc)
+    {
+        var ip = EffectiveIp(svc);
+        var port = svc.Network?.Port;
+        return (ip, port) switch
+        {
+            (null, null) => "—",
+            (null, { } p) => $":{p}",
+            ({ } i, null) => i,
+            ({ } i, { } p) => $"{i}:{p}"
+        };
+    }
 
     private Task NavigateToNewResource(string name)
     {
         Nav.NavigateTo($"resources/services/{Uri.EscapeDataString(name)}");
         return Task.CompletedTask;
-    }
-
-    private async Task Reload(string _)
-    {
-        await Repo.GetAllOfTypeAsync<Service>();
     }
 
 }
