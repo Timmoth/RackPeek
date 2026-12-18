@@ -5,17 +5,17 @@ Demo data: `RackPeek.Web.Viewer/wwwroot/config/config.yaml` (8 hardware, 6 syste
 
 | # | Workflow | Status | Last reviewed |
 |---|---|---|---|
-| 1 | See my lab at a glance | not reviewed | — |
-| 2 | Document a piece of hardware | not reviewed | — |
-| 3 | Document a system (VM / host / container) | not reviewed | — |
-| 4 | Document a service | not reviewed | — |
-| 5 | Find something | not reviewed | — |
-| 6 | See how it's wired (topology) | not reviewed | — |
-| 7 | Plan an IP / port | not reviewed | — |
-| 8 | Export to my tools (Ansible / SSH / hosts) | not reviewed | — |
-| 9 | Edit or import the raw YAML | not reviewed | — |
-| 10 | Drive it from the CLI emulator | not reviewed | — |
-| 11 | Read the docs | not reviewed | — |
+| 1 | See my lab at a glance | reviewed | 2026-12-18 |
+| 2 | Document a piece of hardware | reviewed | 2026-12-18 |
+| 3 | Document a system (VM / host / container) | reviewed | 2026-12-18 |
+| 4 | Document a service | reviewed | 2026-12-18 |
+| 5 | Find something | reviewed | 2026-12-18 |
+| 6 | See how it's wired (topology) | reviewed (connections parked) | 2026-12-18 |
+| 7 | Plan an IP / port | reviewed | 2026-12-18 |
+| 8 | Export to my tools (Ansible / SSH / hosts) | reviewed (Ansible grouping parked) | 2026-12-18 |
+| 9 | Edit or import the raw YAML | reviewed | 2026-12-18 |
+| 10 | Drive it from the CLI emulator | reviewed | 2026-12-18 |
+| 11 | Read the docs | reviewed | 2026-12-18 |
 
 ---
 
@@ -70,7 +70,7 @@ Routes: header search, `/tags/{tag}`, `/labels/{label}`
 ![](screens/find/find.jpg) ![](screens/find/find-tags.jpg)
 
 Open notes (reviewer):
-- Results say "via name: proxmox-node01" even when the match is simply the name.
+- Fixed: "via name:" no longer shown.
 
 ## 6. See how it's wired
 Routes: `/visualise`, `/visualise/{view}`, `/connections`
@@ -80,7 +80,7 @@ Routes: `/visualise`, `/visualise/{view}`, `/connections`
 ![](screens/topology/topology.jpg)
 
 Open notes (reviewer):
-- Eyebrow says "KNOWLEDGE BASE" above the diagram.
+- Fixed: "Knowledge Base" label removed.
 - `/connections` is an unlinked stub: an "Add Connection" button and no list of the 6 existing links.
 
 ## 7. Plan an IP / port
@@ -96,8 +96,9 @@ Routes: `/ansible/inventory`, `/ssh/export`, `/hosts/export`
 ![](screens/exports/exports.jpg)
 
 Open notes (reviewer):
-- Output box is an empty black panel until Generate is pressed.
-- Ansible: example values are real values (not placeholders); second line of Global Variables is oddly indented.
+- Fixed: output box explains it fills on Generate.
+- Fixed: Global Variables indentation.
+- Open: hosts matching no group are dropped, so the preset groups give an empty inventory for most labs.
 
 ## 9. Edit or import the raw YAML
 Routes: `/yaml`, `/yaml/import`
@@ -105,7 +106,7 @@ Routes: `/yaml`, `/yaml/import`
 ![](screens/yaml/yaml.jpg)
 
 Open notes (reviewer):
-- Header row spreads title and two links across the width awkwardly.
+- Fixed: header tidied.
 
 ## 10. CLI emulator
 Route: `/cli`
@@ -120,5 +121,5 @@ Route: `/docs/{page}`
 ---
 
 ## Cross-cutting (reviewer)
-- Browser tab says just "RackPeek" on Subnets, Connections, the three exports and the 404 page.
+- Fixed: every page has its own tab title.
 - Fixed: reconnect overlay script 404'd on every page (wrong path in the shared layout).
