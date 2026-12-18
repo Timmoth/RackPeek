@@ -683,7 +683,7 @@ ARGUMENTS:
 
 OPTIONS:
     -h, --help       Prints help information
-        --Model
+        --model <MODEL>
         --managed
         --poe
 ```
@@ -993,7 +993,7 @@ ARGUMENTS:
 
 OPTIONS:
     -h, --help       Prints help information
-        --Model
+        --model <MODEL>
         --managed
         --poe
 ```
@@ -1303,7 +1303,7 @@ ARGUMENTS:
 
 OPTIONS:
     -h, --help       Prints help information
-        --Model
+        --model <MODEL>
         --managed
         --poe
 ```

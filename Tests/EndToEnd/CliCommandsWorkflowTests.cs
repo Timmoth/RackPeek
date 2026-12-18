@@ -124,7 +124,7 @@ public class CliCommandsWorkflowTests(TempYamlCliFixture fs, ITestOutputHelper o
         );
         Assert.Contains("updated", output);
 
-        (output, _) = await ExecuteAsync("switches", "port", "add", "sw-core-01", "--type", "SFP+", "--speed", "25", "--ports", "4");
+        (output, _) = await ExecuteAsync("switches", "port", "add", "sw-core-01", "--type", "SFP+", "--speed", "25", "--count", "4");
         Assert.Contains("added", output);
 
         (output, _) = await ExecuteAsync(
@@ -159,7 +159,7 @@ public class CliCommandsWorkflowTests(TempYamlCliFixture fs, ITestOutputHelper o
         );
         Assert.Contains("updated", output);
 
-        (output, _) = await ExecuteAsync("routers", "port", "add", "rt-edge-01", "--type", "SFP", "--speed", "10", "--ports", "8");
+        (output, _) = await ExecuteAsync("routers", "port", "add", "rt-edge-01", "--type", "SFP", "--speed", "10", "--count", "8");
         Assert.Contains("added", output);
 
         (output, _) = await ExecuteAsync(
@@ -194,7 +194,7 @@ public class CliCommandsWorkflowTests(TempYamlCliFixture fs, ITestOutputHelper o
         );
         Assert.Contains("updated", output);
 
-        (output, _) = await ExecuteAsync("firewalls", "port", "add", "fw-perimeter-01", "--type", "RJ45", "--speed", "1", "--ports", "10");
+        (output, _) = await ExecuteAsync("firewalls", "port", "add", "fw-perimeter-01", "--type", "RJ45", "--speed", "1", "--count", "10");
         Assert.Contains("added", output);
 
         (output, _) = await ExecuteAsync(

@@ -7,7 +7,7 @@ using Spectre.Console.Cli;
 namespace Shared.Rcl.Commands.Routers;
 
 public class RouterSetSettings : ServerNameSettings {
-    [CommandOption("--Model")] public string Model { get; set; } = default!;
+    [CommandOption("--model|--Model <MODEL>")] public string Model { get; set; } = default!;
 
     [CommandOption("--managed")] public bool Managed { get; set; }
 
