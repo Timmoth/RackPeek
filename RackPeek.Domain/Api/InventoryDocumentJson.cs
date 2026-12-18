@@ -10,6 +10,8 @@ using RackPeek.Domain.Resources.Desktops;
 using RackPeek.Domain.Resources.Firewalls;
 using RackPeek.Domain.Resources.Laptops;
 using RackPeek.Domain.Resources.OtherHardware;
+using RackPeek.Domain.Resources.PatchPanels;
+using RackPeek.Domain.Resources.Racks;
 using RackPeek.Domain.Resources.Routers;
 using RackPeek.Domain.Resources.Servers;
 using RackPeek.Domain.Resources.Services;
@@ -45,6 +47,8 @@ public static class InventoryDocumentJson {
         Other => Other.KindLabel,
         SystemResource => SystemResource.KindLabel,
         Service => Service.KindLabel,
+        PatchPanel => PatchPanel.KindLabel,
+        Rack => Rack.KindLabel,
         _ => throw new InvalidOperationException($"Unknown resource type: {resource.GetType().Name}")
     };
 

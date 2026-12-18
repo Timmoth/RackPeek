@@ -2,9 +2,12 @@ using RackPeek.Domain.Resources.AccessPoints;
 using RackPeek.Domain.Resources.Desktops;
 using RackPeek.Domain.Resources.Firewalls;
 using RackPeek.Domain.Resources.Laptops;
+using RackPeek.Domain.Resources.PatchPanels;
+using RackPeek.Domain.Resources.Racks;
 using RackPeek.Domain.Resources.Routers;
 using RackPeek.Domain.Resources.Servers;
 using RackPeek.Domain.Resources.Services;
+using RackPeek.Domain.Resources.SubResources;
 using RackPeek.Domain.Resources.Switches;
 using RackPeek.Domain.Resources.SystemResources;
 using RackPeek.Domain.Resources.OtherHardware;
@@ -14,7 +17,7 @@ namespace RackPeek.Domain.Resources;
 
 public abstract class Resource {
     private static readonly string[] _hardwareTypes =
-        ["server", "switch", "firewall", "router", "accesspoint", "desktop", "laptop", "ups", "other"];
+        ["server", "switch", "firewall", "router", "accesspoint", "desktop", "laptop", "ups", "other", "patchpanel"];
 
     private static readonly Dictionary<string, string> _kindToPluralDictionary = new()
     {
@@ -29,7 +32,9 @@ public abstract class Resource {
         { "ups", "ups" },
         { "other", "other" },
         { "system", "systems" },
-        { "service", "services" }
+        { "service", "services" },
+        { "patchpanel", "patchpanels" },
+        { "rack", "racks" }
     };
 
     private static readonly Dictionary<Type, string> _typeToKindMap = new()
@@ -45,7 +50,9 @@ public abstract class Resource {
         { typeof(Ups), "Ups" },
         { typeof(Other), "Other" },
         { typeof(SystemResource), "System" },
-        { typeof(Service), "Service" }
+        { typeof(Service), "Service" },
+        { typeof(PatchPanel), "PatchPanel" },
+        { typeof(Rack), "Rack" }
     };
 
     public string Kind { get; set; } = string.Empty;
@@ -93,6 +100,14 @@ public abstract class Resource {
 
     public List<string> RunsOn { get; set; } = new();
 
+    /// <summary>
+    ///     Where this resource sits in a rack. Absent (0U) for anything not rack-mounted
+    ///     — most resources. Several resources may share one <see cref="RackPlacement.Rack" />
+    ///     + <see cref="RackPlacement.StartU" />: a 1U organizer shelf commonly carries a
+    ///     handful of unrelated small devices that each want to be their own resource.
+    /// </summary>
+    public RackPlacement? RackPlacement { get; set; }
+
     public static bool IsHardware(string kind) {
         kind = kind.Trim().ToLower();
         return kind == "hardware" || _hardwareTypes.Contains(kind);
@@ -107,6 +122,8 @@ public abstract class Resource {
         if (kind == "system") return $"resources/systems/{encoded}";
 
         if (kind == "service") return $"resources/services/{encoded}";
+
+        if (kind == "rack") return $"resources/racks/{encoded}";
 
         return "#";
     }
