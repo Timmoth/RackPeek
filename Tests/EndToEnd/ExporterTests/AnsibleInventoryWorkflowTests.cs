@@ -148,13 +148,13 @@ public class AnsibleInventoryWorkflowTests(
                          env_prod:
                            hosts:
                              vm-web01:
-                               ansible_host: 192.168.1.10
-                               ansible_user: ubuntu
+                               ansible_host: "192.168.1.10"
+                               ansible_user: "ubuntu"
                          prod:
                            hosts:
                              vm-web01:
-                               ansible_host: 192.168.1.10
-                               ansible_user: ubuntu
+                               ansible_host: "192.168.1.10"
+                               ansible_user: "ubuntu"
                      """, output);
     }
 
