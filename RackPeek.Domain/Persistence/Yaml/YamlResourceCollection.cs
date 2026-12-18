@@ -1,24 +1,26 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 using RackPeek.Domain.Discovery;
 using RackPeek.Domain.Helpers;
-using RackPeek.Domain.Resources;
 using RackPeek.Domain.Resources.AccessPoints;
 using RackPeek.Domain.Resources.Connections;
 using RackPeek.Domain.Resources.Desktops;
 using RackPeek.Domain.Resources.Firewalls;
 using RackPeek.Domain.Resources.Hardware;
 using RackPeek.Domain.Resources.Laptops;
+using RackPeek.Domain.Resources.OtherHardware;
 using RackPeek.Domain.Resources.Routers;
 using RackPeek.Domain.Resources.Servers;
 using RackPeek.Domain.Resources.Services;
 using RackPeek.Domain.Resources.SystemResources;
-using RackPeek.Domain.Resources.OtherHardware;
 using RackPeek.Domain.Resources.UpsUnits;
-using YamlDotNet.Serialization;
-using YamlDotNet.Serialization.NamingConventions;
+using RackPeek.Domain.Resources;
 using Switch = RackPeek.Domain.Resources.Switches.Switch;
+using YamlDotNet.Serialization.NamingConventions;
+using YamlDotNet.Serialization;
 
 namespace RackPeek.Domain.Persistence.Yaml;
 
@@ -59,6 +61,15 @@ public class ResourceCollection {
     ///     or persist an empty inventory (#337).
     /// </summary>
     public ConfigLoadException? LoadFailure { get; set; }
+
+    /// <summary>
+    ///     A hash of the config as this process last read or wrote it. Guarded by
+    ///     <see cref="FileLock" />. The CLI in the container edits the same file as the
+    ///     running server, so a write path that finds the file different reloads it
+    ///     before applying its change, rather than saving a stale copy over the other
+    ///     process's edit (#357).
+    /// </summary>
+    public string? Fingerprint { get; set; }
 
     private sealed record InventoryState(List<Resource> Resources, List<Connection> Connections);
 }
@@ -302,6 +313,7 @@ public sealed class YamlResourceCollection(
 
     private async Task LoadUnderLockAsync() {
         var yaml = await fileStore.ReadAllTextAsync(filePath);
+        resourceCollection.Fingerprint = Fingerprint(yaml);
 
         YamlRoot root;
 
@@ -361,16 +373,28 @@ public sealed class YamlResourceCollection(
     }
 
     /// <summary>
-    ///     Called at the top of every write path, under the lock. Normally a no-op:
-    ///     both the CLI and the web host load at startup. When that startup load failed
-    ///     (unreadable or malformed file, tolerated so the process can boot), this
-    ///     retries — and if the store still cannot be read, the write fails HERE, before
-    ///     the empty in-memory collection can be persisted over the user's config.
+    ///     Called at the top of every write path, under the lock, so a change is always
+    ///     applied to what is on disk. Both the CLI and the web host load at startup;
+    ///     this reloads when that load failed (unreadable or malformed file, tolerated
+    ///     so the process can boot) or when another process has changed the file since
+    ///     (#357). If the store cannot be read, the write fails HERE, before the
+    ///     in-memory collection can be persisted over the user's config.
     /// </summary>
     private async Task EnsureLoadedAsync() {
-        if (!resourceCollection.Loaded)
+        if (!resourceCollection.Loaded || await ChangedOnDiskAsync())
             await LoadUnderLockAsync();
     }
+
+    private async Task<bool> ChangedOnDiskAsync() {
+        if (!await fileStore.ExistsAsync(filePath))
+            return false;
+
+        var yaml = await fileStore.ReadAllTextAsync(filePath);
+        return Fingerprint(yaml) != resourceCollection.Fingerprint;
+    }
+
+    private static string Fingerprint(string yaml) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(yaml)));
 
     public Task AddAsync(Resource resource) {
         return UpdateWithLockAsync(list => {
@@ -536,6 +560,7 @@ public sealed class YamlResourceCollection(
     private async Task SaveRootAsync(YamlRoot? root) {
         var contents = SerializeRootAsync(root);
         await fileStore.WriteAllTextAsync(filePath, contents);
+        resourceCollection.Fingerprint = Fingerprint(contents);
     }
 
     public static string SerializeRootAsync(YamlRoot? root) {
