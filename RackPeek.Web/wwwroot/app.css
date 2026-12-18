@@ -64,6 +64,16 @@
     letter-spacing: 0.05em;
 }
 
+/* Notes on resource cards: headings stay below the card title's size. */
+.markdown-compact h1 { font-size: 1.05rem; }
+.markdown-compact h2 { font-size: 1rem; }
+.markdown-compact h3,
+.markdown-compact h4,
+.markdown-compact h5,
+.markdown-compact h6 { font-size: 0.95rem; }
+.markdown-compact h1,
+.markdown-compact h2 { border-bottom: none; padding-bottom: 0; }
+
 /* ============================= */
 /* Paragraphs */
 /* ============================= */
