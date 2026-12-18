@@ -93,8 +93,6 @@
     private string? _error;
     private string? _lastLoadedView;
 
-    private readonly MermaidSerialiser _serialiser = new();
-
     protected override async Task OnParametersSetAsync()
     {
         if (_lastLoadedView == ActiveView) return;
@@ -117,7 +115,7 @@
                 _ => await TopologyUseCase.ExecuteAsync()
             };
 
-            _source = _serialiser.Serialise(graph);
+            _source = MermaidSerialiser.Serialise(graph);
         }
         catch (Exception ex)
         {

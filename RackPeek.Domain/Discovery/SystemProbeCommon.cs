@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Globalization;
 
 namespace RackPeek.Domain.Discovery;
 
@@ -58,7 +59,7 @@ internal static class SystemProbeCommon {
             var bytes = nic.GetPhysicalAddress().GetAddressBytes();
 
             return bytes.Length == 6
-                ? string.Join(':', bytes.Select(b => b.ToString("x2")))
+                ? string.Join(':', bytes.Select(b => b.ToString("x2", CultureInfo.InvariantCulture)))
                 : null;
         }
         catch {

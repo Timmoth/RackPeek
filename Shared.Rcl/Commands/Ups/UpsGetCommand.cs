@@ -3,6 +3,7 @@ using RackPeek.Domain.Resources.UpsUnits;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Ups;
 
@@ -31,7 +32,7 @@ public class UpsGetCommand(IServiceProvider provider)
             table.AddRow(
                 ups.Name.EscapeMarkup(),
                 ups.Model.EscapeMarkup(),
-                ups.Va.ToString()
+                ups.Va.ToString(CultureInfo.InvariantCulture)
             );
 
         AnsiConsole.Write(table);

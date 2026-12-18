@@ -3,6 +3,7 @@ using RackPeek.Domain.Resources.AccessPoints;
 using RackPeek.Domain.UseCases;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.AccessPoints;
 
@@ -25,7 +26,7 @@ public class AccessPointDescribeCommand(
 
         grid.AddRow("Name:", ap.Name.EscapeMarkup());
         grid.AddRow("Model:", (ap.Model ?? "Unknown").EscapeMarkup());
-        grid.AddRow("Speed (Gbps):", (ap.Speed?.ToString() ?? "Unknown").EscapeMarkup());
+        grid.AddRow("Speed (Gbps):", (ap.Speed?.ToString(CultureInfo.InvariantCulture) ?? "Unknown").EscapeMarkup());
 
         if (ap.Labels.Count > 0)
             grid.AddRow("Labels:", string.Join(", ", ap.Labels.Select(kvp => $"{kvp.Key.EscapeMarkup()}: {kvp.Value.EscapeMarkup()}")));

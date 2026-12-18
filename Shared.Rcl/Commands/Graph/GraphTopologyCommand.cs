@@ -14,7 +14,7 @@ public class GraphTopologyCommand(IServiceProvider serviceProvider) : AsyncComma
             scope.ServiceProvider.GetRequiredService<BuildPhysicalTopologyUseCase>();
 
         RackPeek.Domain.Graph.Graph graph = await useCase.ExecuteAsync();
-        var mermaid = new MermaidSerialiser().Serialise(graph);
+        var mermaid = MermaidSerialiser.Serialise(graph);
 
         // Use Console.Out directly rather than AnsiConsole — Spectre soft-wraps
         // long lines based on terminal width, which would corrupt the Mermaid

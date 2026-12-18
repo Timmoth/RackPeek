@@ -12,13 +12,13 @@ public class SwitchPortRemoveSettings : SwitchNameSettings {
 
 public class SwitchPortRemoveCommand(IServiceProvider sp)
     : AsyncCommand<SwitchPortRemoveSettings> {
-    public override async Task<int> ExecuteAsync(CommandContext ctx, SwitchPortRemoveSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, SwitchPortRemoveSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IRemovePortUseCase<Switch> useCase = scope.ServiceProvider.GetRequiredService<IRemovePortUseCase<Switch>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index);
+        await useCase.ExecuteAsync(settings.Name, settings.Index);
 
-        AnsiConsole.MarkupLine($"[green]Port {s.Index} removed from switch '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port {settings.Index} removed from switch '{settings.Name}'.[/]");
         return 0;
     }
 }

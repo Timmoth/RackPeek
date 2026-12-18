@@ -5,5 +5,4 @@ public interface ISystemRepository {
     Task<Dictionary<string, int>> GetSystemTypeCountAsync();
     Task<Dictionary<string, int>> GetSystemOsCountAsync();
     Task<IReadOnlyList<SystemResource>> GetFilteredAsync(string? typeFilter, string? osFilter);
-    Task<IReadOnlyList<SystemResource>> GetByPhysicalHostAsync(string name);
 }

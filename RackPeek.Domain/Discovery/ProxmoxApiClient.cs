@@ -176,7 +176,7 @@ public sealed class ProxmoxApiClient : IProxmoxClient, IDisposable {
     private async Task<string> FirstNodeAsync(CancellationToken cancellationToken) {
         IReadOnlyList<ProxmoxNode> nodes = await GetNodesAsync(cancellationToken);
 
-        return nodes.FirstOrDefault()?.Name ?? "proxmox";
+        return nodes.Count > 0 ? nodes[0].Name : "proxmox";
     }
 
     private async Task<string> GetAsync(string path, CancellationToken cancellationToken) {

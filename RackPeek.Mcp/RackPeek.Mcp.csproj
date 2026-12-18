@@ -2,8 +2,6 @@
 
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
     </PropertyGroup>
 
     <!-- MCP tool implementations over the domain use cases. This project is

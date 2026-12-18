@@ -202,7 +202,7 @@ public sealed class QueryTools(IResourceCollection repo, IServiceProvider servic
 
     [McpServerTool(Name = "get_schema", UseStructuredContent = true, ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("The JSON schema and authoring rules for RackPeek inventory YAML — read this before writing documents for upsert_resources.")]
-    public Task<SchemaInfo> GetSchema() {
+    public static Task<SchemaInfo> GetSchema() {
         return ToolErrors.RunAsync(() => {
             var version = RackPeekConfigMigrationDeserializer.ListOfMigrations.Count;
             var resourceName = $"schema.v{version}.json";

@@ -8,7 +8,7 @@ namespace RackPeek.Domain.Graph.Serialisers;
 ///     same inventory always produces the same diagram — important for
 ///     golden-file tests and for committing rendered diagrams to docs.
 /// </summary>
-public sealed class MermaidSerialiser {
+public static class MermaidSerialiser {
     // Single neutral palette for a sleek monochrome look. Resource kind is
     // signalled by node shape, not colour, so diagrams stay calm even with
     // every kind of resource mixed in.
@@ -32,7 +32,7 @@ public sealed class MermaidSerialiser {
     // security boundaries, stadiums for gateways, cylinders for compute,
     // circles for radios, etc. Looking at the silhouette alone should hint
     // at the role without colour or icons.
-    private static readonly IReadOnlyDictionary<string, Shape> _shapes =
+    private static readonly Dictionary<string, Shape> _shapes =
         new Dictionary<string, Shape>(StringComparer.OrdinalIgnoreCase) {
             // Physical / topology view shapes
             ["Firewall"] = new("{{\"", "\"}}"),    // hexagon — boundary
@@ -56,7 +56,7 @@ public sealed class MermaidSerialiser {
 
     private static readonly Shape _fallbackShape = new("[\"", "\"]");
 
-    public string Serialise(Graph graph, string direction = "TD") {
+    public static string Serialise(Graph graph, string direction = "TD") {
         if (graph.RenderHint == GraphRenderHint.Compact)
             return SerialiseCompact(graph, direction);
 
@@ -154,7 +154,7 @@ public sealed class MermaidSerialiser {
         return sb.ToString();
     }
 
-    private void EmitGroup(
+    private static void EmitGroup(
         StringBuilder sb,
         GraphGroup group,
         Dictionary<string, List<GraphGroup>> childGroups,
@@ -198,11 +198,11 @@ public sealed class MermaidSerialiser {
                 yield return id;
     }
 
-    private void EmitNode(StringBuilder sb, GraphNode node, Dictionary<string, string> idMap, int indent) {
+    private static void EmitNode(StringBuilder sb, GraphNode node, Dictionary<string, string> idMap, int indent) {
         var safeId = idMap[node.Id];
         Shape shape = ResolveShape(node.Kind);
         var label = BuildLabel(node);
-        sb.Append(new string(' ', indent * 4)).Append(safeId)
+        sb.Append(' ', indent * 4).Append(safeId)
             .Append(shape.Open).Append(label).Append(shape.Close)
             .Append(":::").Append(_nodeClass)
             .AppendLine();
@@ -289,7 +289,7 @@ public sealed class MermaidSerialiser {
     // them out into a kilometre-wide row, and single-row hosts are packed
     // into invisible row subgraphs of N to use the horizontal space.
     // ---------------------------------------------------------------------
-    private string SerialiseCompact(Graph graph, string direction) {
+    private static string SerialiseCompact(Graph graph, string direction) {
         var sb = new StringBuilder();
 
         // htmlLabels + securityLevel: 'loose' let us put raw HTML inside the
@@ -413,11 +413,11 @@ public sealed class MermaidSerialiser {
         return sb.ToString();
     }
 
-    private void EmitCompactNode(StringBuilder sb, GraphNode node, Dictionary<string, string> idMap, int indent) {
+    private static void EmitCompactNode(StringBuilder sb, GraphNode node, Dictionary<string, string> idMap, int indent) {
         var safeId = idMap[node.Id];
         Shape shape = ResolveShape(node.Kind);
         var label = BuildCompactLabel(node);
-        sb.Append(new string(' ', indent * 4)).Append(safeId)
+        sb.Append(' ', indent * 4).Append(safeId)
             .Append(shape.Open).Append(label).Append(shape.Close)
             .Append(":::").Append(_nodeClass)
             .AppendLine();

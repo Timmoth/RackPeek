@@ -23,7 +23,7 @@ using Switch = RackPeek.Domain.Resources.Switches.Switch;
 namespace RackPeek.Domain.Persistence.Yaml;
 
 public class ResourceCollection {
-    public readonly SemaphoreSlim FileLock = new(1, 1);
+    public SemaphoreSlim FileLock { get; } = new(1, 1);
     private InventoryState _inventory = new(new List<Resource>(), new List<Connection>());
 
     public List<Resource> Resources {
@@ -449,7 +449,7 @@ public sealed class YamlResourceCollection(
         return Task.FromResult(connection);
     }
 
-    private string? ResolveSystemIp(
+    private static string? ResolveSystemIp(
         SystemResource system,
         Dictionary<string, SystemResource> systemsByName,
         Dictionary<string, string?> cache) {
@@ -482,7 +482,7 @@ public sealed class YamlResourceCollection(
         return resolved;
     }
 
-    private string? ResolveServiceIp(
+    private static string? ResolveServiceIp(
         Service service,
         Dictionary<string, SystemResource> systemsByName,
         Dictionary<string, string?> cache) {

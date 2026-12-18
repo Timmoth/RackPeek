@@ -1,6 +1,8 @@
 using RackPeek.Domain;
 using RackPeek.Domain.Git;
 
+namespace RackPeek.Domain.Git.UseCases;
+
 public class PushUseCase(IGitRepository repo) : IUseCase {
     public Task<string?> ExecuteAsync() {
         if (!repo.IsAvailable)

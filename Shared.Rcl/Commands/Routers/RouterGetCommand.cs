@@ -3,6 +3,7 @@ using RackPeek.Domain.Resources.Routers;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Routers;
 
@@ -37,7 +38,7 @@ public class RouterGetCommand(
                 (s.Model ?? "Unknown").EscapeMarkup(),
                 s.Managed ? "[green]yes[/]" : "[red]no[/]",
                 s.Poe ? "[green]yes[/]" : "[red]no[/]",
-                s.TotalPorts.ToString(),
+                s.TotalPorts.ToString(CultureInfo.InvariantCulture),
                 s.PortSummary.EscapeMarkup()
             );
 

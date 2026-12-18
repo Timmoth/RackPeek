@@ -27,7 +27,7 @@ public static class DiscoveryOutput {
             // to a file, and the renderer word-wraps lines longer than the console
             // width — which splits a long single-token scalar and corrupts the YAML.
             // The active console's own writer keeps the web console emulator working.
-            await AnsiConsole.Console.Profile.Out.Writer.WriteLineAsync(yaml);
+            await AnsiConsole.Console.Profile.Out.Writer.WriteLineAsync(yaml.AsMemory(), cancellationToken);
 
             return 0;
         }

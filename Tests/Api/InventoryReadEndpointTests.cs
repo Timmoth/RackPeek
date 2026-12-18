@@ -51,7 +51,7 @@ public class InventoryReadEndpointTests(ITestOutputHelper output) : ApiTestBase(
                                           portIndex: 0
                                     """;
 
-    private async Task SeedAsync(HttpClient client) {
+    private static async Task SeedAsync(HttpClient client) {
         HttpResponseMessage seed = await client.PostAsJsonAsync("/api/inventory", new { yaml = _seedYaml });
         Assert.True(seed.StatusCode == HttpStatusCode.OK,
             $"seed failed: {await seed.Content.ReadAsStringAsync()}");
@@ -128,7 +128,7 @@ public class InventoryReadEndpointTests(ITestOutputHelper output) : ApiTestBase(
         await SeedAsync(client);
 
         using JsonDocument doc = await ReadJsonAsync(await client.GetAsync("/api/inventory"));
-        JsonElement document = JsonDocument.Parse(doc.RootElement.GetRawText()).RootElement;
+        var document = JsonElement.Parse(doc.RootElement.GetRawText());
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/inventory",
             new {

@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 namespace Tests.E2e.PageObjectModels;
 
 public class AddResourceComponent(IPage page, string resourceType) {
-    private readonly string _resourceType = resourceType.ToLower();
+    private readonly string _resourceType = resourceType.ToLowerInvariant();
 
     // -------------------------------------------------
     // Root & Structure

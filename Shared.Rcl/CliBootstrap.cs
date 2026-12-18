@@ -922,7 +922,7 @@ public static class CliBootstrap {
         _showingHelp = true;
         try {
             // Extract command path (args before any --flags)
-            var commandPath = _lastArgs.TakeWhile(a => !a.StartsWith("-")).ToList();
+            var commandPath = _lastArgs.TakeWhile(a => !a.StartsWith('-')).ToList();
 
             // Try progressively shorter command paths until --help succeeds
             while (commandPath.Count > 0) {

@@ -23,13 +23,13 @@ public class UpsPortAddSettings : UpsNameSettings {
 
 public class UpsPortAddCommand(IServiceProvider sp)
     : AsyncCommand<UpsPortAddSettings> {
-    public override async Task<int> ExecuteAsync(CommandContext ctx, UpsPortAddSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, UpsPortAddSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IAddPortUseCase<UpsUnit> useCase = scope.ServiceProvider.GetRequiredService<IAddPortUseCase<UpsUnit>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port added to UPS '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port added to UPS '{settings.Name}'.[/]");
         return 0;
     }
 }

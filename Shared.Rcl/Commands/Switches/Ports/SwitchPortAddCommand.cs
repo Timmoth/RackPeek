@@ -23,13 +23,13 @@ public class SwitchPortAddSettings : SwitchNameSettings {
 
 public class SwitchPortAddCommand(IServiceProvider sp)
     : AsyncCommand<SwitchPortAddSettings> {
-    public override async Task<int> ExecuteAsync(CommandContext ctx, SwitchPortAddSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, SwitchPortAddSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IAddPortUseCase<Switch> useCase = scope.ServiceProvider.GetRequiredService<IAddPortUseCase<Switch>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Type, s.Speed, s.Count);
+        await useCase.ExecuteAsync(settings.Name, settings.Type, settings.Speed, settings.Count);
 
-        AnsiConsole.MarkupLine($"[green]Port added to switch '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port added to switch '{settings.Name}'.[/]");
         return 0;
     }
 }

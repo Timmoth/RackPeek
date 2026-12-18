@@ -12,13 +12,13 @@ public class FirewallPortRemoveSettings : FirewallNameSettings {
 
 public class FirewallPortRemoveCommand(IServiceProvider sp)
     : AsyncCommand<FirewallPortRemoveSettings> {
-    public override async Task<int> ExecuteAsync(CommandContext ctx, FirewallPortRemoveSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, FirewallPortRemoveSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IRemovePortUseCase<Firewall> useCase = scope.ServiceProvider.GetRequiredService<IRemovePortUseCase<Firewall>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index);
+        await useCase.ExecuteAsync(settings.Name, settings.Index);
 
-        AnsiConsole.MarkupLine($"[green]Port {s.Index} removed from firewall '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port {settings.Index} removed from firewall '{settings.Name}'.[/]");
         return 0;
     }
 }

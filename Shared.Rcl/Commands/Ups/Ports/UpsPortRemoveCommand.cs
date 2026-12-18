@@ -15,13 +15,13 @@ public class UpsPortRemoveSettings : UpsNameSettings {
 
 public class UpsPortRemoveCommand(IServiceProvider sp)
     : AsyncCommand<UpsPortRemoveSettings> {
-    public override async Task<int> ExecuteAsync(CommandContext ctx, UpsPortRemoveSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext context, UpsPortRemoveSettings settings, CancellationToken cancellationToken) {
         using IServiceScope scope = sp.CreateScope();
         IRemovePortUseCase<UpsUnit> useCase = scope.ServiceProvider.GetRequiredService<IRemovePortUseCase<UpsUnit>>();
 
-        await useCase.ExecuteAsync(s.Name, s.Index);
+        await useCase.ExecuteAsync(settings.Name, settings.Index);
 
-        AnsiConsole.MarkupLine($"[green]Port #{s.Index} removed from UPS '{s.Name}'.[/]");
+        AnsiConsole.MarkupLine($"[green]Port #{settings.Index} removed from UPS '{settings.Name}'.[/]");
         return 0;
     }
 }

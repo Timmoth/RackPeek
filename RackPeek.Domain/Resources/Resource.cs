@@ -94,14 +94,14 @@ public abstract class Resource {
     public List<string> RunsOn { get; set; } = new();
 
     public static bool IsHardware(string kind) {
-        kind = kind.Trim().ToLower();
+        kind = kind.Trim().ToLowerInvariant();
         return kind == "hardware" || _hardwareTypes.Contains(kind);
     }
 
     public static string GetResourceUrl(string kind, string name) {
         var encoded = Uri.EscapeDataString(name);
 
-        kind = kind.Trim().ToLower();
+        kind = kind.Trim().ToLowerInvariant();
         if (IsHardware(kind)) return $"resources/hardware/{encoded}";
 
         if (kind == "system") return $"resources/systems/{encoded}";
@@ -112,7 +112,7 @@ public abstract class Resource {
     }
 
     public static string KindToPlural(string kind) =>
-        _kindToPluralDictionary.GetValueOrDefault(kind.ToLower().Trim(), kind);
+        _kindToPluralDictionary.GetValueOrDefault(kind.ToLowerInvariant().Trim(), kind);
 
     public static string GetKind<T>() where T : Resource {
         if (_typeToKindMap.TryGetValue(typeof(T), out var kind))

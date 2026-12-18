@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RackPeek.Domain.Resources.UpsUnits;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Ups;
 
@@ -29,7 +30,7 @@ public class UpsReportCommand(
             table.AddRow(
                 u.Name,
                 u.Model,
-                u.Va.ToString()
+                u.Va.ToString(CultureInfo.InvariantCulture)
             );
 
         AnsiConsole.Write(table);

@@ -3,6 +3,7 @@ using RackPeek.Domain.Resources.Services.UseCases;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.Services;
 
@@ -41,7 +42,7 @@ public class ServiceGetCommand(
             table.AddRow(
                 s.Name.EscapeMarkup(),
                 (s.Ip ?? "").EscapeMarkup(),
-                (s.Port.ToString() ?? "").EscapeMarkup(),
+                (s.Port?.ToString(CultureInfo.InvariantCulture) ?? "").EscapeMarkup(),
                 (s.Protocol ?? "").EscapeMarkup(),
                 (s.Url ?? "").EscapeMarkup(),
                 ServicesFormatExtensions.FormatRunsOn(sys, phys)

@@ -3,6 +3,7 @@ using RackPeek.Domain.Resources.AccessPoints;
 using Shared.Rcl.Commands;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using System.Globalization;
 
 namespace Shared.Rcl.Commands.AccessPoints;
 
@@ -33,7 +34,7 @@ public class AccessPointGetCommand(
             table.AddRow(
                 ap.Name.EscapeMarkup(),
                 ap.Model.EscapeMarkup(),
-                ap.SpeedGb.ToString()
+                ap.SpeedGb.ToString(CultureInfo.InvariantCulture)
             );
 
 

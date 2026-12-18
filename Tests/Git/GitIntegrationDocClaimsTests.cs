@@ -83,7 +83,7 @@ public sealed class GitIntegrationDocClaimsTests : IDisposable {
         // directly over HTTPS." Verify the production implementation is
         // LibGit2Sharp-backed (not a process-shelling wrapper) so the doc
         // statement can't be invalidated by an accidental refactor.
-        IGitRepository repo = new LibGit2GitRepository(
+        LibGit2GitRepository repo = new(
             _tempDir,
             new TokenCredentialsProvider("u", "t"));
 

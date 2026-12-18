@@ -30,7 +30,7 @@ public sealed class GenerateSshConfigCommand(IServiceProvider provider)
             return -1;
         }
 
-        if (result.Warnings.Any()) {
+        if (result.Warnings.Count > 0) {
             AnsiConsole.MarkupLine("[yellow]Warnings:[/]");
             foreach (var warning in result.Warnings)
                 AnsiConsole.MarkupLine($"[yellow]- {Markup.Escape(warning)}[/]");
@@ -55,7 +55,7 @@ public sealed class GenerateSshConfigCommand(IServiceProvider provider)
         return 0;
     }
 
-    private static IReadOnlyList<string> ParseCsv(string? raw) {
+    private static string[] ParseCsv(string? raw) {
         if (string.IsNullOrWhiteSpace(raw))
             return [];
 

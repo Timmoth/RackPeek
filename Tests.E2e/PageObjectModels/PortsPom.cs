@@ -1,6 +1,7 @@
 namespace Tests.E2e.PageObjectModels;
 
 using Microsoft.Playwright;
+using System.Globalization;
 
 public class PortsPom(IPage page) {
     public TagsPom Tags => new(page);
@@ -152,7 +153,7 @@ public class PortsPom(IPage page) {
 
         await PortSpeedSelect(prefix).FillAsync(speed.ToString());
 
-        await PortCountInput(prefix).FillAsync(count.ToString());
+        await PortCountInput(prefix).FillAsync(count.ToString(CultureInfo.InvariantCulture));
 
         await PortSubmit(prefix).ClickAsync();
     }

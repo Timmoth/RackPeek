@@ -18,7 +18,7 @@ public class SpectreConsoleLogger : ILogger {
         }
     }
 
-    private Style GetStyle(LogLevel logLevel) {
+    private static Style GetStyle(LogLevel logLevel) {
         return logLevel switch {
             LogLevel.Trace => new Style(Color.Grey),
             LogLevel.Debug => new Style(Color.Grey),
