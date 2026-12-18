@@ -9,9 +9,9 @@ namespace Shared.Rcl.Commands.Firewalls;
 public class FirewallSetSettings : ServerNameSettings {
     [CommandOption("--model|--Model <MODEL>")] public string Model { get; set; } = default!;
 
-    [CommandOption("--managed")] public bool Managed { get; set; }
+    [CommandOption("--managed")] public bool? Managed { get; set; }
 
-    [CommandOption("--poe")] public bool Poe { get; set; }
+    [CommandOption("--poe")] public bool? Poe { get; set; }
 }
 
 public class FirewallSetCommand(
