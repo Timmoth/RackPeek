@@ -9,7 +9,7 @@ namespace Shared.Rcl.Commands.Switches;
 public class SwitchGetCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();

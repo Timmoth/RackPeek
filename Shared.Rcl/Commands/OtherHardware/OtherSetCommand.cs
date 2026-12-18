@@ -12,7 +12,7 @@ public class OtherSetSettings : OtherNameSettings {
 
 public class OtherSetCommand(IServiceProvider provider)
     : AsyncCommand<OtherSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         OtherSetSettings settings,
         CancellationToken cancellationToken) {

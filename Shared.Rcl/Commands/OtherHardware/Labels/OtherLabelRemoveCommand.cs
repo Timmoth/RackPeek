@@ -11,7 +11,7 @@ public class OtherLabelRemoveSettings : OtherNameSettings {
 }
 
 public class OtherLabelRemoveCommand(IServiceProvider serviceProvider) : AsyncCommand<OtherLabelRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, OtherLabelRemoveSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, OtherLabelRemoveSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IRemoveLabelUseCase<OtherResource> useCase = scope.ServiceProvider.GetRequiredService<IRemoveLabelUseCase<OtherResource>>();

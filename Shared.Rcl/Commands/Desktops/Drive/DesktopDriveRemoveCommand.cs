@@ -19,7 +19,7 @@ public class DesktopDriveRemoveSettings : CommandSettings {
 
 public class DesktopDriveRemoveCommand(IServiceProvider provider)
     : AsyncCommand<DesktopDriveRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DesktopDriveRemoveSettings settings,
         CancellationToken cancellationToken) {

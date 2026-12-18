@@ -9,7 +9,7 @@ namespace Shared.Rcl.Commands.Tags;
 public class TagAddCommand<T>(IServiceProvider serviceProvider)
     : AsyncCommand<ResourceTagSettings>
     where T : Resource {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ResourceTagSettings settings,
         CancellationToken cancellationToken) {

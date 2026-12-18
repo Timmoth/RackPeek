@@ -15,7 +15,7 @@ public class OtherPortRemoveSettings : OtherNameSettings {
 
 public class OtherPortRemoveCommand(IServiceProvider sp)
     : AsyncCommand<OtherPortRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, OtherPortRemoveSettings s,
+    public override async Task<int> ExecuteAsync(CommandContext ctx, OtherPortRemoveSettings s,
         CancellationToken ct) {
         using IServiceScope scope = sp.CreateScope();
         IRemovePortUseCase<Other> useCase = scope.ServiceProvider.GetRequiredService<IRemovePortUseCase<Other>>();

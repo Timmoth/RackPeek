@@ -66,7 +66,7 @@ public sealed class GitIntegrationDocClaimsTests : IDisposable {
         // Doc: 'If the indicator shows "Git configured but config directory is
         // not writable", the container can't create the .git/ folder...'.
         // Lock that exact wording so the doc and UI cannot drift out of sync.
-        // The tests run from Tests/bin/Debug/net10.0; walk up to the repo root.
+        // The tests run from Tests/bin/Debug/net11.0; walk up to the repo root.
         var razorPath = LocateRepoFile("Shared.Rcl/Layout/GitStatusIndicator.razor");
 
         var contents = File.ReadAllText(razorPath);

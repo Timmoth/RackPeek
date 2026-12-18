@@ -9,7 +9,7 @@ namespace Shared.Rcl.Commands.Firewalls;
 public class FirewallReportCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken) {
+    public override async Task<int> ExecuteAsync(CommandContext context, CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         FirewallHardwareReportUseCase useCase =
             scope.ServiceProvider.GetRequiredService<FirewallHardwareReportUseCase>();

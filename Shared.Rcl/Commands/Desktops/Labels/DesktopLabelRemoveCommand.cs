@@ -11,7 +11,7 @@ public class DesktopLabelRemoveSettings : DesktopNameSettings {
 }
 
 public class DesktopLabelRemoveCommand(IServiceProvider serviceProvider) : AsyncCommand<DesktopLabelRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, DesktopLabelRemoveSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, DesktopLabelRemoveSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IRemoveLabelUseCase<Desktop> useCase = scope.ServiceProvider.GetRequiredService<IRemoveLabelUseCase<Desktop>>();

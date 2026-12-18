@@ -6,7 +6,7 @@ using Spectre.Console.Cli;
 namespace Shared.Rcl.Commands.Graph;
 
 public class GraphTopologyCommand(IServiceProvider serviceProvider) : AsyncCommand {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();

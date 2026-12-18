@@ -150,8 +150,14 @@
     private async Task ExportPngAsync()
     {
         if (CannotExport) return;
-        await JS.InvokeVoidAsync(
-            "rackpeekGraph.downloadPng", HostId, $"{ExportFilenameBase}.png", ExportBackground, 2);
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "rackpeekGraph.downloadPng", HostId, $"{ExportFilenameBase}.png", ExportBackground, 2);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
     }
 
     private const string ExportBackground = "#09090b";
@@ -159,8 +165,14 @@
     private async Task ExportSourceAsync()
     {
         if (CannotExport || _source is null) return;
-        await JS.InvokeVoidAsync(
-            "rackpeekGraph.downloadText", _source, $"{ExportFilenameBase}.mmd", "text/plain");
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "rackpeekGraph.downloadText", _source, $"{ExportFilenameBase}.mmd", "text/plain");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
     }
 
     private string TabClass(string view) =>

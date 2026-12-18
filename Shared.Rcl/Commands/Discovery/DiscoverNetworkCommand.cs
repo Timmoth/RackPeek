@@ -86,7 +86,7 @@ public sealed class DiscoverNetworkSettings : DiscoverSettings {
 /// </summary>
 public sealed class DiscoverNetworkCommand(INetworkProbe probe)
     : AsyncCommand<DiscoverNetworkSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DiscoverNetworkSettings settings,
         CancellationToken cancellationToken) {

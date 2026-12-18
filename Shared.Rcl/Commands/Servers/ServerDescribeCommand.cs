@@ -11,7 +11,7 @@ namespace Shared.Rcl.Commands.Servers;
 public class ServerDescribeCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<ServerNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerNameSettings settings,
         CancellationToken cancellationToken) {

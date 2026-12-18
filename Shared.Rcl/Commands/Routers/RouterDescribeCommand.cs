@@ -8,7 +8,7 @@ namespace Shared.Rcl.Commands.Routers;
 public class RouterDescribeCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<RouterNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         RouterNameSettings settings,
         CancellationToken cancellationToken) {

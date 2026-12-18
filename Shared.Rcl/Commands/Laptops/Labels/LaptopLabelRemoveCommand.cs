@@ -11,7 +11,7 @@ public class LaptopLabelRemoveSettings : LaptopNameSettings {
 }
 
 public class LaptopLabelRemoveCommand(IServiceProvider serviceProvider) : AsyncCommand<LaptopLabelRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, LaptopLabelRemoveSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, LaptopLabelRemoveSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IRemoveLabelUseCase<Laptop> useCase = scope.ServiceProvider.GetRequiredService<IRemoveLabelUseCase<Laptop>>();

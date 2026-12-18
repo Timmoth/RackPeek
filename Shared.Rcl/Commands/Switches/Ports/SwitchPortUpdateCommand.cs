@@ -18,7 +18,7 @@ public class SwitchPortUpdateSettings : SwitchNameSettings {
 
 public class SwitchPortUpdateCommand(IServiceProvider sp)
     : AsyncCommand<SwitchPortUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, SwitchPortUpdateSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext ctx, SwitchPortUpdateSettings s, CancellationToken ct) {
         using IServiceScope scope = sp.CreateScope();
         IUpdatePortUseCase<Switch> useCase = scope.ServiceProvider.GetRequiredService<IUpdatePortUseCase<Switch>>();
 

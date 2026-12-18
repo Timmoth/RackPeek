@@ -11,7 +11,7 @@ public class SwitchLabelRemoveSettings : SwitchNameSettings {
 }
 
 public class SwitchLabelRemoveCommand(IServiceProvider serviceProvider) : AsyncCommand<SwitchLabelRemoveSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, SwitchLabelRemoveSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, SwitchLabelRemoveSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IRemoveLabelUseCase<Switch> useCase = scope.ServiceProvider.GetRequiredService<IRemoveLabelUseCase<Switch>>();

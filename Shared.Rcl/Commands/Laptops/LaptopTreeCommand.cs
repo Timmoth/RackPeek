@@ -7,7 +7,7 @@ namespace Shared.Rcl.Commands.Laptops;
 
 public sealed class LaptopTreeCommand(GetHardwareSystemTreeUseCase useCase)
     : AsyncCommand<LaptopNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         LaptopNameSettings settings,
         CancellationToken cancellationToken) {

@@ -16,7 +16,7 @@ public class ServerGpuUpdateSettings : ServerNameSettings {
 
 public class ServerGpuUpdateCommand(IServiceProvider serviceProvider)
     : AsyncCommand<ServerGpuUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerGpuUpdateSettings settings,
         CancellationToken cancellationToken) {

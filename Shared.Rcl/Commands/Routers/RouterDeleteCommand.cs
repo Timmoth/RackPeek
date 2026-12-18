@@ -9,7 +9,7 @@ namespace Shared.Rcl.Commands.Routers;
 public class RouterDeleteCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<RouterNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         RouterNameSettings settings,
         CancellationToken cancellationToken) {

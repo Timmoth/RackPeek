@@ -14,7 +14,7 @@ public class LaptopRenameSettings : LaptopNameSettings {
 public class LaptopRenameCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<LaptopRenameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         LaptopRenameSettings settings,
         CancellationToken cancellationToken) {

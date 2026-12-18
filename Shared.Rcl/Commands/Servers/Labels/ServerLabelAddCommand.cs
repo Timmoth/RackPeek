@@ -14,7 +14,7 @@ public class ServerLabelAddSettings : ServerNameSettings {
 
 public class ServerLabelAddCommand(IServiceProvider serviceProvider)
     : AsyncCommand<ServerLabelAddSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerLabelAddSettings settings,
         CancellationToken cancellationToken) {

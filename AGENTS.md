@@ -29,7 +29,7 @@ If a proposed change conflicts with these values, push back before implementing.
 
 | Layer | Tech |
 |---|---|
-| Language | C# (.NET **10.0**, `net10.0` TFM) |
+| Language | C# (.NET **11.0**, `net11.0` TFM) |
 | CLI | [Spectre.Console.Cli](https://spectreconsole.net/) |
 | Web UI | Blazor Server (`Microsoft.NET.Sdk.Web`) + a WASM viewer (`RackPeek.Web.Viewer`) for the live demo |
 | Persistence | YAML (`YamlDotNet`, `DocMigrator.Yaml`) — single file |
@@ -37,11 +37,11 @@ If a proposed change conflicts with these values, push back before implementing.
 | CLI tests | xUnit + `Spectre.Console.Testing` + `JsonSchema.Net` |
 | E2E tests | xUnit + `Microsoft.Playwright` + `Testcontainers` (spins up the real Docker image) |
 | Build runner | [`just`](https://github.com/casey/just) |
-| Container | `mcr.microsoft.com/dotnet/aspnet:10.0` — exposes port 8080 |
+| Container | `mcr.microsoft.com/dotnet/aspnet:11.0` — exposes port 8080 |
 | Code style | `dotnet format` (CI gate) + `.editorconfig` |
 | Analysis | `TreatWarningsAsErrors=true`, `EnforceCodeStyleInBuild=true`, latest analyzers (see `Directory.Build.props`) |
 
-**.NET 10 is required.** If `dotnet --version` shows < 10, see `docs/development/dev-setup.md`. A devcontainer is included (`.devcontainer/`).
+**.NET 11 is required.** If `dotnet --version` shows < 11, see `docs/development/dev-setup.md`. A devcontainer is included (`.devcontainer/`).
 
 ---
 

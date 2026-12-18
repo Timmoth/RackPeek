@@ -14,7 +14,7 @@ public class FirewallPortAddSettings : FirewallNameSettings {
 
 public class FirewallPortAddCommand(IServiceProvider sp)
     : AsyncCommand<FirewallPortAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, FirewallPortAddSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext ctx, FirewallPortAddSettings s, CancellationToken ct) {
         using IServiceScope scope = sp.CreateScope();
         IAddPortUseCase<Firewall> useCase = scope.ServiceProvider.GetRequiredService<IAddPortUseCase<Firewall>>();
 

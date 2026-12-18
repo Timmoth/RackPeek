@@ -9,7 +9,7 @@ namespace Shared.Rcl.Commands.AccessPoints;
 public class AccessPointDescribeCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<AccessPointNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         AccessPointNameSettings settings,
         CancellationToken cancellationToken) {

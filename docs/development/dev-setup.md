@@ -1,10 +1,10 @@
 # Developer Setup
 
-RackPeek requires the .NET 10 SDK. Docker is required for web UI end-to-end tests. The mobile app also requires Flutter; build iOS apps on macOS with Xcode.
+RackPeek requires the .NET 11 SDK. Docker is required for web UI end-to-end tests. The mobile app also requires Flutter; build iOS apps on macOS with Xcode.
 
 ## Install tools
 
-- Install [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) for your operating system.
+- Install [.NET 11](https://dotnet.microsoft.com/download/dotnet/11.0) for your operating system.
 - Install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) or Docker Engine. Start the daemon before building images or running E2E tests.
 - Install [`just`](https://github.com/casey/just#installation) to use the repository's build and test recipes.
 - For mobile work, install [Flutter](https://docs.flutter.dev/get-started/install) and the platform tools for your target device.

@@ -27,7 +27,7 @@ public class OtherPortUpdateSettings : OtherNameSettings {
 
 public class OtherPortUpdateCommand(IServiceProvider sp)
     : AsyncCommand<OtherPortUpdateSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, OtherPortUpdateSettings s,
+    public override async Task<int> ExecuteAsync(CommandContext ctx, OtherPortUpdateSettings s,
         CancellationToken ct) {
         using IServiceScope scope = sp.CreateScope();
         IUpdatePortUseCase<Other> useCase = scope.ServiceProvider.GetRequiredService<IUpdatePortUseCase<Other>>();

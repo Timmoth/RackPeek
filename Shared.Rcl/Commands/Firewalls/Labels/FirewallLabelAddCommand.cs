@@ -12,7 +12,7 @@ public class FirewallLabelAddSettings : FirewallNameSettings {
 }
 
 public class FirewallLabelAddCommand(IServiceProvider serviceProvider) : AsyncCommand<FirewallLabelAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, FirewallLabelAddSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, FirewallLabelAddSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IAddLabelUseCase<Firewall> useCase = scope.ServiceProvider.GetRequiredService<IAddLabelUseCase<Firewall>>();

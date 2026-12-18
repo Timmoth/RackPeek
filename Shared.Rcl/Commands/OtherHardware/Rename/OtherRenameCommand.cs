@@ -14,7 +14,7 @@ public class OtherRenameSettings : OtherNameSettings {
 public class OtherRenameCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<OtherRenameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         OtherRenameSettings settings,
         CancellationToken cancellationToken) {

@@ -12,7 +12,7 @@ public class DesktopLabelAddSettings : DesktopNameSettings {
 }
 
 public class DesktopLabelAddCommand(IServiceProvider serviceProvider) : AsyncCommand<DesktopLabelAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, DesktopLabelAddSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, DesktopLabelAddSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IAddLabelUseCase<Desktop> useCase = scope.ServiceProvider.GetRequiredService<IAddLabelUseCase<Desktop>>();

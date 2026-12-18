@@ -12,7 +12,7 @@ public class OtherLabelAddSettings : OtherNameSettings {
 }
 
 public class OtherLabelAddCommand(IServiceProvider serviceProvider) : AsyncCommand<OtherLabelAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext context, OtherLabelAddSettings settings,
+    public override async Task<int> ExecuteAsync(CommandContext context, OtherLabelAddSettings settings,
         CancellationToken cancellationToken) {
         using IServiceScope scope = serviceProvider.CreateScope();
         IAddLabelUseCase<OtherResource> useCase = scope.ServiceProvider.GetRequiredService<IAddLabelUseCase<OtherResource>>();

@@ -16,7 +16,7 @@ public class ServerNicAddSettings : ServerNameSettings {
 
 public class ServerNicAddCommand(IServiceProvider serviceProvider)
     : AsyncCommand<ServerNicAddSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServerNicAddSettings settings,
         CancellationToken cancellationToken) {

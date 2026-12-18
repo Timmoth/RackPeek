@@ -14,7 +14,7 @@ public class SystemDriveAddSettings : SystemNameSettings {
 
 public class SystemDriveAddCommand(IServiceProvider serviceProvider)
     : AsyncCommand<SystemDriveAddSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         SystemDriveAddSettings settings,
         CancellationToken cancellationToken) {

@@ -17,7 +17,7 @@ public class RouterSetSettings : ServerNameSettings {
 public class RouterSetCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<RouterSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         RouterSetSettings settings,
         CancellationToken cancellationToken) {

@@ -16,7 +16,7 @@ public sealed class DiscoverSystemSettings : DiscoverSettings {
 /// <summary>Inspects the machine it is running on and emits it as a System resource.</summary>
 public sealed class DiscoverSystemCommand(IEnumerable<ISystemProbe> probes)
     : AsyncCommand<DiscoverSystemSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         DiscoverSystemSettings settings,
         CancellationToken cancellationToken) {

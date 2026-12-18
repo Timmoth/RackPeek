@@ -8,7 +8,7 @@ namespace Shared.Rcl.Commands.Laptops.Drive;
 
 public class LaptopDriveSetCommand(IServiceProvider provider)
     : AsyncCommand<LaptopDriveSetSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         LaptopDriveSetSettings settings,
         CancellationToken cancellationToken) {

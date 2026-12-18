@@ -8,7 +8,7 @@ namespace Shared.Rcl.Commands.Services;
 public class ServiceGetByNameCommand(
     IServiceProvider serviceProvider
 ) : AsyncCommand<ServiceNameSettings> {
-    protected override async Task<int> ExecuteAsync(
+    public override async Task<int> ExecuteAsync(
         CommandContext context,
         ServiceNameSettings settings,
         CancellationToken cancellationToken) {

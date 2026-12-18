@@ -64,7 +64,7 @@ public static class ServiceEndpoint {
         try {
             return new UriBuilder(scheme, ip) { Port = port }.Uri.ToString();
         }
-        catch (UriFormatException) {
+        catch (Exception ex) when (ex is UriFormatException or ArgumentException) {
             // Whatever is in the address field, a person put it there by hand or a
             // collector read it off a device, and neither is obliged to produce something
             // a URL can be built from. A missing link costs a click; letting this escape

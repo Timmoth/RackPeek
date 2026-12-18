@@ -23,7 +23,7 @@ public class UpsPortAddSettings : UpsNameSettings {
 
 public class UpsPortAddCommand(IServiceProvider sp)
     : AsyncCommand<UpsPortAddSettings> {
-    protected override async Task<int> ExecuteAsync(CommandContext ctx, UpsPortAddSettings s, CancellationToken ct) {
+    public override async Task<int> ExecuteAsync(CommandContext ctx, UpsPortAddSettings s, CancellationToken ct) {
         using IServiceScope scope = sp.CreateScope();
         IAddPortUseCase<UpsUnit> useCase = scope.ServiceProvider.GetRequiredService<IAddPortUseCase<UpsUnit>>();
 

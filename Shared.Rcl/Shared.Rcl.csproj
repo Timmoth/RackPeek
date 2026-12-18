@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <EnableDefaultRazorItems>true</EnableDefaultRazorItems>
@@ -14,10 +14,10 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Markdig" Version="1.4.2"/>
-        <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.13" />
-        <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
-        <PackageReference Include="Spectre.Console.Cli" Version="0.55.0"/>
+        <PackageReference Include="Markdig" Version="1.6.0"/>
+        <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Validation" Version="11.0.1" />
+        <PackageReference Include="Spectre.Console.Cli" Version="0.57.2"/>
         <PackageReference Include="Spectre.Console.Testing" Version="0.57.2" />
     </ItemGroup>
 

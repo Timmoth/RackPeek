@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
@@ -13,7 +13,7 @@
          only exists on the server. -->
 
     <ItemGroup>
-        <PackageReference Include="ModelContextProtocol" Version="2.4.1"/>
+        <PackageReference Include="ModelContextProtocol" Version="2.5.0"/>
     </ItemGroup>
 
     <ItemGroup>
