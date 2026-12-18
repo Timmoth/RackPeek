@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using LibGit2Sharp;
@@ -11,12 +12,14 @@ namespace Tests.E2e;
 ///     #346: saving to git from the Web UI can carry a message saying what changed.
 ///     Runs its own container with git enabled (a GIT_TOKEN is what turns it on; no
 ///     remote is configured, so the token is never sent anywhere) and reads the
-///     resulting commits from the bind-mounted config directory.
+///     resulting commits from the bind-mounted config directory. The container runs as
+///     the host user, as the docs recommend for a host directory, so the repository it
+///     creates belongs to the same user on both sides.
 /// </summary>
 public class GitCommitMessageTests(ITestOutputHelper output) : IAsyncLifetime {
     private const string _dockerImage = "rackpeek:ci";
 
-    private readonly string _configDir = CreateWorldWritableDirectory();
+    private readonly string _configDir = CreateConfigDirectory();
     private IContainer _container = default!;
     private IPlaywright _playwright = default!;
     private IBrowser _browser = default!;
@@ -27,6 +30,7 @@ public class GitCommitMessageTests(ITestOutputHelper output) : IAsyncLifetime {
 
         _container = new ContainerBuilder(_dockerImage)
             .WithEnvironment("GIT_TOKEN", "e2e-unused-token")
+            .WithCreateParameterModifier(p => p.User = HostUser())
             .WithBindMount(_configDir, "/app/config")
             .WithPortBinding(8080, true)
             .WithWaitStrategy(
@@ -105,8 +109,6 @@ public class GitCommitMessageTests(ITestOutputHelper output) : IAsyncLifetime {
         LatestCommitMessageOrNull() ?? throw new InvalidOperationException("Nothing was committed.");
 
     private string? LatestCommitMessageOrNull() {
-        // The repository was created by the container's user, not this one.
-        GlobalSettings.SetOwnerValidation(false);
         using var repo = new Repository(_configDir);
         return repo.Head.Tip?.Message.TrimEnd('\n');
     }
@@ -132,12 +134,18 @@ public class GitCommitMessageTests(ITestOutputHelper output) : IAsyncLifetime {
         }
     }
 
-    private static string CreateWorldWritableDirectory() {
+    private static string CreateConfigDirectory() {
         var dir = Path.Combine(Path.GetTempPath(), $"rpk-git-{Guid.NewGuid():N}");
         Directory.CreateDirectory(dir);
-
-        if (!OperatingSystem.IsWindows())
-            File.SetUnixFileMode(dir, (UnixFileMode)0b111_111_111);
         return dir;
+    }
+
+    private static string HostUser() => $"{Id("-u")}:{Id("-g")}";
+
+    private static string Id(string flag) {
+        using Process id = Process.Start(new ProcessStartInfo("id", flag) { RedirectStandardOutput = true })!;
+        var value = id.StandardOutput.ReadToEnd().Trim();
+        id.WaitForExit();
+        return value;
     }
 }
