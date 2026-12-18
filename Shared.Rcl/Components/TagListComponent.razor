@@ -2,38 +2,34 @@
 @inject IResourceCollection TagRepository
 
 <div>
-    <div class="text-xs text-zinc-500 uppercase tracking-wider mb-3">
-        Tags
+    <div class="flex items-baseline justify-between text-xs text-zinc-500 uppercase tracking-wider mb-3">
+        <span>Tags</span>
+        @if (_tags is { Count: > 0 })
+        {
+            <span class="text-zinc-200 text-sm">@_tags.Count</span>
+        }
     </div>
 
     @if (_tags is null)
     {
-        <div class="text-zinc-500">loading tags…</div>
+        <div class="text-sm text-zinc-500">Loading tags…</div>
     }
     else if (_tags.Count == 0)
     {
-        <div class="text-zinc-500">no tags found</div>
+        <div class="text-sm text-zinc-500">No tags yet. Add one from any resource card.</div>
     }
     else
     {
-        <ul class="space-y-3">
-            <li>
-                <div class="text-zinc-100">
-                    ├─ Tags (@_tags.Count)
-                </div>
-
-                <ul class="ml-4 mt-2 border-l border-zinc-800 pl-4 space-y-1">
-                    @foreach (var (tag, count) in _tags.OrderByDescending(x => x.Value).ThenBy(x => x.Key))
-                    {
-                        <li class="text-zinc-500 hover:text-emerald-300 transition">
-                            <NavLink href="@($"tags/{Uri.EscapeDataString(tag)}")"
-                                     class="block">
-                                └─ @tag (@count)
-                            </NavLink>
-                        </li>
-                    }
-                </ul>
-            </li>
+        <ul class="space-y-1 text-sm">
+            @foreach (var (tag, count) in _tags.OrderByDescending(x => x.Value).ThenBy(x => x.Key))
+            {
+                <li>
+                    <NavLink href="@($"tags/{Uri.EscapeDataString(tag)}")"
+                             class="flex justify-between px-1 rounded text-zinc-400 hover:text-emerald-300 hover:bg-zinc-800/40">
+                        <span class="truncate">@tag</span><span>@count</span>
+                    </NavLink>
+                </li>
+            }
         </ul>
     }
 </div>
