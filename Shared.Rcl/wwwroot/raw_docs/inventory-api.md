@@ -56,7 +56,7 @@ key still loses to brute force — treat it like a password.
 Connection check for clients. No authentication is required. Returns the API and app versions:
 
 ```json
-{"apiVersion":"1","appVersion":"v2.3.0"}
+{"apiVersion":"1","appVersion":"v2.4.0"}
 ```
 
 ### `GET /health`
