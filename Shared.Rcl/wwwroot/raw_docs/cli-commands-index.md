@@ -110,7 +110,7 @@
     - [tag](/docs/cli-commands#rpk-systems-tag) - Manage tags on a system
       - [add](/docs/cli-commands#rpk-systems-tag-add) - Add a tag to a system
       - [remove](/docs/cli-commands#rpk-systems-tag-remove) - Remove a tag from a system
-  - [accesspoints](/docs/cli-commands#rpk-accesspoints) - Manage access points
+  - [accesspoints](/docs/cli-commands#rpk-accesspoints) - Manage access points (short name: ap)
     - [summary](/docs/cli-commands#rpk-accesspoints-summary) - Show a hardware report for all access points
     - [add](/docs/cli-commands#rpk-accesspoints-add) - Add a new access point
     - [list](/docs/cli-commands#rpk-accesspoints-list) - List all access points
