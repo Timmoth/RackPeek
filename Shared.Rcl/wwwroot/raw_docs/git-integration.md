@@ -86,6 +86,11 @@ example:
 
 RackPeek will commit and sync configuration changes from there on.
 
+To commit, click **Save** in the indicator. A message box opens beside it:
+type a commit message and press Enter (or **Commit**), or press Escape to
+cancel. Leaving the message empty uses the default
+`rackpeek: save config <time> UTC`.
+
 If the indicator shows **"Git configured but config directory is not
 writable"**, the container can't create the `.git/` folder inside
 `/app/config`. This is almost always a host filesystem permission issue
