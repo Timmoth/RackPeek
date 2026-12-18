@@ -59,7 +59,14 @@
                         <div class="font-medium text-emerald-400">@r.Name</div>
                         <div data-testid="global-search-result-match"
                              class="text-xs text-zinc-500">
-                            @r.Kind · via @r.MatchedField: @r.MatchedValue
+                            @if (string.Equals(r.MatchedField, "name", StringComparison.Ordinal))
+                            {
+                                @r.Kind
+                            }
+                            else
+                            {
+                                @($"{r.Kind} · {r.MatchedField}: {r.MatchedValue}")
+                            }
                         </div>
                     </button>
                 }
