@@ -72,6 +72,7 @@ COMMANDS:
     set <name>                  Update properties of an existing server
     del <name>                  Delete a server from the inventory
     rename <name> <new-name>    Rename a server to a new name
+    clone <name> <new-name>     Copy a server under a new name
     tree <name>                 Display the dependency tree of a server
     cpu                         Manage CPUs attached to a server
     drive                       Manage drives attached to a server
@@ -179,6 +180,22 @@ Rename a server to a new name
 
 USAGE:
     rpk servers rename <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk servers clone`
+```
+DESCRIPTION:
+Copy a server under a new name
+
+USAGE:
+    rpk servers clone <name> <new-name> [OPTIONS]
 
 ARGUMENTS:
     <name>
@@ -596,6 +613,7 @@ COMMANDS:
     set <name>                  Update properties of a switch
     del <name>                  Delete a switch from the inventory
     rename <name> <new-name>    Rename a switch to a new name
+    clone <name> <new-name>     Copy a switch under a new name
     port                        Manage ports on a network switch
     label                       Manage labels on a switch
     tag                         Manage tags on a switch
@@ -710,6 +728,22 @@ Rename a switch to a new name
 
 USAGE:
     rpk switches rename <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk switches clone`
+```
+DESCRIPTION:
+Copy a switch under a new name
+
+USAGE:
+    rpk switches clone <name> <new-name> [OPTIONS]
 
 ARGUMENTS:
     <name>
@@ -906,6 +940,7 @@ COMMANDS:
     set <name>                  Update properties of a router
     del <name>                  Delete a router from the inventory
     rename <name> <new-name>    Rename a router to a new name
+    clone <name> <new-name>     Copy a router under a new name
     port                        Manage ports on a router
     label                       Manage labels on a router
     tag                         Manage tags on a router
@@ -1020,6 +1055,22 @@ Rename a router to a new name
 
 USAGE:
     rpk routers rename <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk routers clone`
+```
+DESCRIPTION:
+Copy a router under a new name
+
+USAGE:
+    rpk routers clone <name> <new-name> [OPTIONS]
 
 ARGUMENTS:
     <name>
@@ -1216,6 +1267,7 @@ COMMANDS:
     set <name>                  Update properties of a firewall
     del <name>                  Delete a firewall from the inventory
     rename <name> <new-name>    Rename a firewall to a new name
+    clone <name> <new-name>     Copy a firewall under a new name
     port                        Manage ports on a firewall
     label                       Manage labels on a firewall
     tag                         Manage tags on a firewall
@@ -1330,6 +1382,22 @@ Rename a firewall to a new name
 
 USAGE:
     rpk firewalls rename <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk firewalls clone`
+```
+DESCRIPTION:
+Copy a firewall under a new name
+
+USAGE:
+    rpk firewalls clone <name> <new-name> [OPTIONS]
 
 ARGUMENTS:
     <name>
@@ -1526,6 +1594,7 @@ COMMANDS:
     set <name>                  Update properties of a system
     del <name>                  Delete a system from the inventory
     rename <name> <new-name>    Rename a system to a new name
+    clone <name> <new-name>     Copy a system under a new name
     tree <name>                 Display the dependency tree for a system
     label                       Manage labels on a system
     tag                         Manage tags on a system
@@ -1646,6 +1715,22 @@ USAGE:
 
 ARGUMENTS:
     <name>        The name of the system
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk systems clone`
+```
+DESCRIPTION:
+Copy a system under a new name
+
+USAGE:
+    rpk systems clone <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
     <new-name>
 
 OPTIONS:
@@ -1784,6 +1869,7 @@ COMMANDS:
     set <name>                  Update properties of an access point
     del <name>                  Delete an access point
     rename <name> <new-name>    Rename an access point to a new name
+    clone <name> <new-name>     Copy an access point under a new name
     label                       Manage labels on an access point
     tag                         Manage tags on an access point
 ```
@@ -1899,6 +1985,22 @@ USAGE:
 
 ARGUMENTS:
     <name>        The access point name
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk accesspoints clone`
+```
+DESCRIPTION:
+Copy an access point under a new name
+
+USAGE:
+    rpk accesspoints clone <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
     <new-name>
 
 OPTIONS:
@@ -2022,6 +2124,7 @@ COMMANDS:
     set <name>                  Update properties of a UPS unit
     del <name>                  Delete a UPS unit
     rename <name> <new-name>    Rename a UPS unit to a new name
+    clone <name> <new-name>     Copy a UPS unit under a new name
     port                        Manage ports on a UPS unit
     label                       Manage labels on a UPS unit
     tag                         Manage tags on a UPS unit
@@ -2135,6 +2238,22 @@ Rename a UPS unit to a new name
 
 USAGE:
     rpk ups rename <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk ups clone`
+```
+DESCRIPTION:
+Copy a UPS unit under a new name
+
+USAGE:
+    rpk ups clone <name> <new-name> [OPTIONS]
 
 ARGUMENTS:
     <name>
@@ -2331,6 +2450,7 @@ COMMANDS:
     set <name>                  Update properties of other hardware
     del <name>                  Delete other hardware
     rename <name> <new-name>    Rename other hardware to a new name
+    clone <name> <new-name>     Copy other hardware under a new name
     port                        Manage ports on other hardware
     label                       Manage labels on other hardware
     tag                         Manage tags on other hardware
@@ -2444,6 +2564,22 @@ Rename other hardware to a new name
 
 USAGE:
     rpk other rename <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk other clone`
+```
+DESCRIPTION:
+Copy other hardware under a new name
+
+USAGE:
+    rpk other clone <name> <new-name> [OPTIONS]
 
 ARGUMENTS:
     <name>
@@ -2639,6 +2775,7 @@ COMMANDS:
     set <name>                  Update properties of a desktop
     del <name>                  Delete a desktop from the inventory
     rename <name> <new-name>    Rename a desktop to a new name
+    clone <name> <new-name>     Copy a desktop under a new name
     summary                     Show a summarized hardware report for all
                                 desktops
     tree <name>                 Display the dependency tree for a desktop
@@ -2746,6 +2883,22 @@ Rename a desktop to a new name
 
 USAGE:
     rpk desktops rename <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk desktops clone`
+```
+DESCRIPTION:
+Copy a desktop under a new name
+
+USAGE:
+    rpk desktops clone <name> <new-name> [OPTIONS]
 
 ARGUMENTS:
     <name>
@@ -3174,6 +3327,7 @@ COMMANDS:
     set <name>                  Update properties of a laptop
     del <name>                  Delete a Laptop from the inventory
     rename <name> <new-name>    Rename a Laptop to a new name
+    clone <name> <new-name>     Copy a laptop under a new name
     summary                     Show a summarized hardware report for all
                                 Laptops
     tree <name>                 Display the dependency tree for a Laptop
@@ -3281,6 +3435,22 @@ Rename a Laptop to a new name
 
 USAGE:
     rpk laptops rename <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk laptops clone`
+```
+DESCRIPTION:
+Copy a laptop under a new name
+
+USAGE:
+    rpk laptops clone <name> <new-name> [OPTIONS]
 
 ARGUMENTS:
     <name>
@@ -3710,6 +3880,7 @@ COMMANDS:
     set <name>                  Update properties of a service
     del <name>                  Delete a service
     rename <name> <new-name>    Rename a service to a new name
+    clone <name> <new-name>     Copy a service under a new name
     subnets                     List subnets associated with a service,
                                 optionally filtered by CIDR
     label                       Manage labels on a service
@@ -3830,6 +4001,22 @@ USAGE:
 
 ARGUMENTS:
     <name>        The name of the service
+    <new-name>
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+
+## `rpk services clone`
+```
+DESCRIPTION:
+Copy a service under a new name
+
+USAGE:
+    rpk services clone <name> <new-name> [OPTIONS]
+
+ARGUMENTS:
+    <name>
     <new-name>
 
 OPTIONS:

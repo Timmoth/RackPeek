@@ -9,6 +9,7 @@
     - [set](/docs/cli-commands#rpk-servers-set) - Update properties of an existing server
     - [del](/docs/cli-commands#rpk-servers-del) - Delete a server from the inventory
     - [rename](/docs/cli-commands#rpk-servers-rename) - Rename a server to a new name
+    - [clone](/docs/cli-commands#rpk-servers-clone) - Copy a server under a new name
     - [tree](/docs/cli-commands#rpk-servers-tree) - Display the dependency tree of a server
     - [cpu](/docs/cli-commands#rpk-servers-cpu) - Manage CPUs attached to a server
       - [add](/docs/cli-commands#rpk-servers-cpu-add) - Add a CPU to a specific server
@@ -41,6 +42,7 @@
     - [set](/docs/cli-commands#rpk-switches-set) - Update properties of a switch
     - [del](/docs/cli-commands#rpk-switches-del) - Delete a switch from the inventory
     - [rename](/docs/cli-commands#rpk-switches-rename) - Rename a switch to a new name
+    - [clone](/docs/cli-commands#rpk-switches-clone) - Copy a switch under a new name
     - [port](/docs/cli-commands#rpk-switches-port) - Manage ports on a network switch
       - [add](/docs/cli-commands#rpk-switches-port-add) - Add a port to a switch
       - [set](/docs/cli-commands#rpk-switches-port-set) - Update a switch port
@@ -60,6 +62,7 @@
     - [set](/docs/cli-commands#rpk-routers-set) - Update properties of a router
     - [del](/docs/cli-commands#rpk-routers-del) - Delete a router from the inventory
     - [rename](/docs/cli-commands#rpk-routers-rename) - Rename a router to a new name
+    - [clone](/docs/cli-commands#rpk-routers-clone) - Copy a router under a new name
     - [port](/docs/cli-commands#rpk-routers-port) - Manage ports on a router
       - [add](/docs/cli-commands#rpk-routers-port-add) - Add a port to a router
       - [set](/docs/cli-commands#rpk-routers-port-set) - Update a router port
@@ -79,6 +82,7 @@
     - [set](/docs/cli-commands#rpk-firewalls-set) - Update properties of a firewall
     - [del](/docs/cli-commands#rpk-firewalls-del) - Delete a firewall from the inventory
     - [rename](/docs/cli-commands#rpk-firewalls-rename) - Rename a firewall to a new name
+    - [clone](/docs/cli-commands#rpk-firewalls-clone) - Copy a firewall under a new name
     - [port](/docs/cli-commands#rpk-firewalls-port) - Manage ports on a firewall
       - [add](/docs/cli-commands#rpk-firewalls-port-add) - Add a port to a firewall
       - [set](/docs/cli-commands#rpk-firewalls-port-set) - Update a firewall port
@@ -98,6 +102,7 @@
     - [set](/docs/cli-commands#rpk-systems-set) - Update properties of a system
     - [del](/docs/cli-commands#rpk-systems-del) - Delete a system from the inventory
     - [rename](/docs/cli-commands#rpk-systems-rename) - Rename a system to a new name
+    - [clone](/docs/cli-commands#rpk-systems-clone) - Copy a system under a new name
     - [tree](/docs/cli-commands#rpk-systems-tree) - Display the dependency tree for a system
     - [label](/docs/cli-commands#rpk-systems-label) - Manage labels on a system
       - [add](/docs/cli-commands#rpk-systems-label-add) - Add a label to a system
@@ -114,6 +119,7 @@
     - [set](/docs/cli-commands#rpk-accesspoints-set) - Update properties of an access point
     - [del](/docs/cli-commands#rpk-accesspoints-del) - Delete an access point
     - [rename](/docs/cli-commands#rpk-accesspoints-rename) - Rename an access point to a new name
+    - [clone](/docs/cli-commands#rpk-accesspoints-clone) - Copy an access point under a new name
     - [label](/docs/cli-commands#rpk-accesspoints-label) - Manage labels on an access point
       - [add](/docs/cli-commands#rpk-accesspoints-label-add) - Add a label to an access point
       - [remove](/docs/cli-commands#rpk-accesspoints-label-remove) - Remove a label from an access point
@@ -129,6 +135,7 @@
     - [set](/docs/cli-commands#rpk-ups-set) - Update properties of a UPS unit
     - [del](/docs/cli-commands#rpk-ups-del) - Delete a UPS unit
     - [rename](/docs/cli-commands#rpk-ups-rename) - Rename a UPS unit to a new name
+    - [clone](/docs/cli-commands#rpk-ups-clone) - Copy a UPS unit under a new name
     - [port](/docs/cli-commands#rpk-ups-port) - Manage ports on a UPS unit
       - [add](/docs/cli-commands#rpk-ups-port-add) - Add a port to a UPS unit
       - [set](/docs/cli-commands#rpk-ups-port-set) - Update a UPS unit port
@@ -148,6 +155,7 @@
     - [set](/docs/cli-commands#rpk-other-set) - Update properties of other hardware
     - [del](/docs/cli-commands#rpk-other-del) - Delete other hardware
     - [rename](/docs/cli-commands#rpk-other-rename) - Rename other hardware to a new name
+    - [clone](/docs/cli-commands#rpk-other-clone) - Copy other hardware under a new name
     - [port](/docs/cli-commands#rpk-other-port) - Manage ports on other hardware
       - [add](/docs/cli-commands#rpk-other-port-add) - Add a port to other hardware
       - [set](/docs/cli-commands#rpk-other-port-set) - Update an other hardware port
@@ -166,6 +174,7 @@
     - [set](/docs/cli-commands#rpk-desktops-set) - Update properties of a desktop
     - [del](/docs/cli-commands#rpk-desktops-del) - Delete a desktop from the inventory
     - [rename](/docs/cli-commands#rpk-desktops-rename) - Rename a desktop to a new name
+    - [clone](/docs/cli-commands#rpk-desktops-clone) - Copy a desktop under a new name
     - [summary](/docs/cli-commands#rpk-desktops-summary) - Show a summarized hardware report for all desktops
     - [tree](/docs/cli-commands#rpk-desktops-tree) - Display the dependency tree for a desktop
     - [cpu](/docs/cli-commands#rpk-desktops-cpu) - Manage CPUs attached to desktops
@@ -198,6 +207,7 @@
     - [set](/docs/cli-commands#rpk-laptops-set) - Update properties of a laptop
     - [del](/docs/cli-commands#rpk-laptops-del) - Delete a Laptop from the inventory
     - [rename](/docs/cli-commands#rpk-laptops-rename) - Rename a Laptop to a new name
+    - [clone](/docs/cli-commands#rpk-laptops-clone) - Copy a laptop under a new name
     - [summary](/docs/cli-commands#rpk-laptops-summary) - Show a summarized hardware report for all Laptops
     - [tree](/docs/cli-commands#rpk-laptops-tree) - Display the dependency tree for a Laptop
     - [cpu](/docs/cli-commands#rpk-laptops-cpu) - Manage CPUs attached to Laptops
@@ -231,6 +241,7 @@
     - [set](/docs/cli-commands#rpk-services-set) - Update properties of a service
     - [del](/docs/cli-commands#rpk-services-del) - Delete a service
     - [rename](/docs/cli-commands#rpk-services-rename) - Rename a service to a new name
+    - [clone](/docs/cli-commands#rpk-services-clone) - Copy a service under a new name
     - [subnets](/docs/cli-commands#rpk-services-subnets) - List subnets associated with a service, optionally filtered by CIDR
     - [label](/docs/cli-commands#rpk-services-label) - Manage labels on a service
       - [add](/docs/cli-commands#rpk-services-label-add) - Add a label to a service

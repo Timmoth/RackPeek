@@ -196,6 +196,9 @@ public static class CliBootstrap {
                 server.AddCommand<ServerRenameCommand>("rename")
                     .WithDescription("Rename a server to a new name.");
 
+                server.AddCommand<CloneResourceCommand<Server>>("clone")
+                    .WithDescription("Copy a server under a new name.");
+
                 server.AddCommand<ServerTreeCommand>("tree")
                     .WithDescription("Display the dependency tree of a server.");
 
@@ -289,6 +292,9 @@ public static class CliBootstrap {
                 switches.AddCommand<SwitchRenameCommand>("rename")
                     .WithDescription("Rename a switch to a new name.");
 
+                switches.AddCommand<CloneResourceCommand<Switch>>("clone")
+                    .WithDescription("Copy a switch under a new name.");
+
                 switches.AddBranch("port", port => {
                     port.SetDescription("Manage ports on a network switch.");
 
@@ -339,6 +345,9 @@ public static class CliBootstrap {
 
                 routers.AddCommand<RouterRenameCommand>("rename")
                     .WithDescription("Rename a router to a new name.");
+
+                routers.AddCommand<CloneResourceCommand<Router>>("clone")
+                    .WithDescription("Copy a router under a new name.");
 
                 routers.AddBranch("port", port => {
                     port.SetDescription("Manage ports on a router.");
@@ -391,6 +400,9 @@ public static class CliBootstrap {
                 firewalls.AddCommand<FirewallRenameCommand>("rename")
                     .WithDescription("Rename a firewall to a new name.");
 
+                firewalls.AddCommand<CloneResourceCommand<Firewall>>("clone")
+                    .WithDescription("Copy a firewall under a new name.");
+
                 firewalls.AddBranch("port", port => {
                     port.SetDescription("Manage ports on a firewall.");
 
@@ -441,6 +453,9 @@ public static class CliBootstrap {
                 system.AddCommand<SystemRenameCommand>("rename")
                     .WithDescription("Rename a system to a new name.");
 
+                system.AddCommand<CloneResourceCommand<SystemResource>>("clone")
+                    .WithDescription("Copy a system under a new name.");
+
                 system.AddCommand<SystemTreeCommand>("tree")
                     .WithDescription("Display the dependency tree for a system.");
 
@@ -484,6 +499,9 @@ public static class CliBootstrap {
                 ap.AddCommand<AccessPointRenameCommand>("rename")
                     .WithDescription("Rename an access point to a new name.");
 
+                ap.AddCommand<CloneResourceCommand<AccessPoint>>("clone")
+                    .WithDescription("Copy an access point under a new name.");
+
                 ap.AddBranch("label", label => {
                     label.SetDescription("Manage labels on an access point.");
                     label.AddCommand<AccessPointLabelAddCommand>("add")
@@ -525,6 +543,9 @@ public static class CliBootstrap {
 
                 ups.AddCommand<UpsRenameCommand>("rename")
                     .WithDescription("Rename a UPS unit to a new name.");
+
+                ups.AddCommand<CloneResourceCommand<RackPeek.Domain.Resources.UpsUnits.Ups>>("clone")
+                    .WithDescription("Copy a UPS unit under a new name.");
 
                 ups.AddBranch("port", port => {
                     port.SetDescription("Manage ports on a UPS unit.");
@@ -577,6 +598,9 @@ public static class CliBootstrap {
                 other.AddCommand<OtherRenameCommand>("rename")
                     .WithDescription("Rename other hardware to a new name.");
 
+                other.AddCommand<CloneResourceCommand<RackPeek.Domain.Resources.OtherHardware.Other>>("clone")
+                    .WithDescription("Copy other hardware under a new name.");
+
                 other.AddBranch("port", port => {
                     port.SetDescription("Manage ports on other hardware.");
 
@@ -622,6 +646,9 @@ public static class CliBootstrap {
 
                 desktops.AddCommand<DesktopRenameCommand>("rename")
                     .WithDescription("Rename a desktop to a new name.");
+
+                desktops.AddCommand<CloneResourceCommand<Desktop>>("clone")
+                    .WithDescription("Copy a desktop under a new name.");
 
                 desktops.AddCommand<DesktopReportCommand>("summary")
                     .WithDescription("Show a summarized hardware report for all desktops.");
@@ -693,6 +720,9 @@ public static class CliBootstrap {
 
                 laptops.AddCommand<LaptopRenameCommand>("rename")
                     .WithDescription("Rename a Laptop to a new name.");
+
+                laptops.AddCommand<CloneResourceCommand<Laptop>>("clone")
+                    .WithDescription("Copy a laptop under a new name.");
 
                 laptops.AddCommand<LaptopReportCommand>("summary")
                     .WithDescription("Show a summarized hardware report for all Laptops.");
@@ -770,6 +800,9 @@ public static class CliBootstrap {
 
                 service.AddCommand<ServiceRenameCommand>("rename")
                     .WithDescription("Rename a service to a new name.");
+
+                service.AddCommand<CloneResourceCommand<Service>>("clone")
+                    .WithDescription("Copy a service under a new name.");
 
                 service.AddCommand<ServiceSubnetsCommand>("subnets")
                     .WithDescription("List subnets associated with a service, optionally filtered by CIDR.");
