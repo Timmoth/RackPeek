@@ -38,7 +38,7 @@
                 </NavLink>
                 <div class="@_cardBodyClass">
                     <ul class="space-y-1 text-sm">
-                        @foreach (var (kind, count) in _hardware.HardwareByKind.OrderByDescending(x => x.Value))
+                        @foreach (var (kind, count) in _hardware!.HardwareByKind.OrderByDescending(x => x.Value))
                         {
                             var pluralKind = Resource.KindToPlural(kind);
                             <li>
@@ -57,11 +57,11 @@
                     <span>Systems</span><span class="text-zinc-200 text-sm">@_system!.TotalSystems →</span>
                 </NavLink>
                 <div class="@_cardBodyClass space-y-3 text-sm">
-                    @if (_system.SystemsByType.Any())
+                    @if (_system!.SystemsByType.Any())
                     {
                         <ul class="space-y-1">
                             <li class="text-xs text-zinc-600">Type</li>
-                            @foreach (var (type, count) in _system.SystemsByType.OrderByDescending(x => x.Value))
+                            @foreach (var (type, count) in _system!.SystemsByType.OrderByDescending(x => x.Value))
                             {
                                 <li>
                                     <NavLink href="@($"systems/list?type={Uri.EscapeDataString(type)}")" class="@_rowLinkClass">
@@ -71,11 +71,11 @@
                             }
                         </ul>
                     }
-                    @if (_system.SystemsByOs.Any())
+                    @if (_system!.SystemsByOs.Any())
                     {
                         <ul class="space-y-1">
                             <li class="text-xs text-zinc-600">Operating system</li>
-                            @foreach (var (os, count) in _system.SystemsByOs.OrderByDescending(x => x.Value))
+                            @foreach (var (os, count) in _system!.SystemsByOs.OrderByDescending(x => x.Value))
                             {
                                 <li>
                                     <NavLink href="@($"systems/list?os={Uri.EscapeDataString(os)}")" class="@_rowLinkClass">
@@ -95,7 +95,7 @@
                 </NavLink>
                 <div class="@_cardBodyClass">
                     <div class="flex justify-between px-1 mb-3 text-sm text-zinc-400">
-                        <span>IP addresses</span><span>@_service.TotalIpAddresses</span>
+                        <span>IP addresses</span><span>@_service!.TotalIpAddresses</span>
                     </div>
                     <ul class="space-y-1 text-sm">
                         @foreach (var service in Resources.ServiceResources.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase))
