@@ -108,6 +108,22 @@ public class ServerCardPom(IPage page) {
         => await Assertions.Expect(ServerItem(name)).ToBeVisibleAsync();
 
     // -------------------------------------------------
+    // Features (IPMI)
+    // -------------------------------------------------
+
+    public ILocator EditButton(string name) => ServerItem(name).GetByTestId("edit-server-button");
+    public ILocator SaveButton(string name) => ServerItem(name).GetByTestId("save-server-button");
+    public ILocator IpmiCheckbox(string name) => ServerItem(name).GetByTestId("server-ipmi-checkbox");
+    public ILocator IpmiBadge(string name) => ServerItem(name).GetByTestId("server-ipmi-badge");
+
+    public async Task SetIpmiAsync(string name, bool enabled) {
+        await EditButton(name).ClickAsync();
+        await IpmiCheckbox(name).SetCheckedAsync(enabled);
+        await SaveButton(name).ClickAsync();
+        await Assertions.Expect(EditButton(name)).ToBeVisibleAsync();
+    }
+
+    // -------------------------------------------------
     // Top actions
     // -------------------------------------------------
 
