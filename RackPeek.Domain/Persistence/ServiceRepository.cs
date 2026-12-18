@@ -6,11 +6,23 @@ public class ServiceRepository(IResourceCollection resources) : IServiceReposito
     public Task<int> GetCountAsync() => Task.FromResult(resources.ServiceResources.Count);
 
     public Task<int> GetIpAddressCountAsync() {
-        return Task.FromResult(resources.ServiceResources
-            .Where(i => i.Network?.Ip != null)
-            .Select(i => i.Network!.Ip)
-            .Distinct()
-            .Count());
+        // A service without its own IP uses its system's, as the service card shows.
+        var count = resources.ServiceResources
+            .Select(EffectiveIp)
+            .Where(ip => !string.IsNullOrWhiteSpace(ip))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count();
+        return Task.FromResult(count);
+    }
+
+    private string? EffectiveIp(Service service) {
+        if (!string.IsNullOrWhiteSpace(service.Network?.Ip))
+            return service.Network.Ip;
+
+        return service.RunsOn.Count == 1
+            ? resources.SystemResources
+                .FirstOrDefault(s => string.Equals(s.Name, service.RunsOn[0], StringComparison.OrdinalIgnoreCase))?.Ip
+            : null;
     }
 
 
