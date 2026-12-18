@@ -1,4 +1,5 @@
 ﻿@using RackPeek.Domain.Persistence
+@using RackPeek.Domain.Resources
 @using RackPeek.Domain.Resources.Connections
 @using RackPeek.Domain.Resources.Servers
 @using RackPeek.Domain.Resources.SubResources
@@ -29,15 +30,18 @@ else
             var isConnected = other != null;
 
             Port? otherGroup = null;
+            var otherName = "";
 
             if (isConnected)
             {
-                otherGroup = GetDestinationPortGroup(other!);
+                Resource? peer = GetPeer(other!);
+                otherGroup = GetDestinationPortGroup(peer, other!);
+                otherName = peer?.Name ?? other!.Resource;
             }
 
             if (isConnected)
             {
-                <NavLink href="@($"resources/hardware/{Uri.EscapeDataString(other!.Resource)}")"
+                <NavLink href="@($"resources/hardware/{Uri.EscapeDataString(otherName)}")"
                          class="block">
 
                     <div class="@PortClass(true)">
@@ -47,14 +51,14 @@ else
                             @(index + 1)
                         </span>
                         <span> - </span>
-                        <span>@other!.Resource</span>
+                        <span>@otherName</span>
                     </div>
 
                         @if (otherGroup != null)
                         {
                             <div class="text-[9px] text-zinc-400 leading-tight">
                                 @otherGroup.Type — @otherGroup.Speed Gbps
-                                (port @(other.PortIndex + 1) / @otherGroup.Count)
+                                (port @(other!.PortIndex + 1) / @otherGroup.Count)
                             </div>
                         }
 
@@ -99,7 +103,7 @@ else
     [Parameter] public EventCallback<PortReference> OnPortClicked { get; set; }
 
     private List<Connection> _connections = new();
-    private readonly Dictionary<string, IPortResource?> _portResources = new();
+    private readonly Dictionary<string, Resource?> _peers = new(StringComparer.OrdinalIgnoreCase);
 
     protected override async Task OnParametersSetAsync()
     {
@@ -135,14 +139,7 @@ else
 
     Connection? GetConnection(PortReference port)
     {
-        return _connections.FirstOrDefault(c =>
-            (c.A.Resource == port.Resource &&
-             c.A.PortGroup == port.PortGroup &&
-             c.A.PortIndex == port.PortIndex)
-            ||
-            (c.B.Resource == port.Resource &&
-             c.B.PortGroup == port.PortGroup &&
-             c.B.PortIndex == port.PortIndex));
+        return _connections.FirstOrDefault(c => c.A.Matches(port) || c.B.Matches(port));
     }
 
     PortReference? GetOther(Connection? conn, PortReference port)
@@ -150,27 +147,28 @@ else
         if (conn == null)
             return null;
 
-        if (conn.A.Resource == port.Resource &&
-            conn.A.PortGroup == port.PortGroup &&
-            conn.A.PortIndex == port.PortIndex)
+        if (conn.A.Matches(port))
             return conn.B;
 
         return conn.A;
     }
 
-    Port? GetDestinationPortGroup(PortReference other)
+    // The stored endpoint may be spelled in a different case from the resource it
+    // names, so the peer is resolved to show and link its canonical name.
+    Resource? GetPeer(PortReference other)
     {
-        if (!_portResources.ContainsKey(other.Resource))
+        if (!_peers.TryGetValue(other.Resource, out var peer))
         {
-            var res = Repository.GetByNameAsync(other.Resource).Result;
-
-            if (res is IPortResource pr)
-                _portResources[other.Resource] = pr;
-            else
-                _portResources[other.Resource] = null;
+            peer = Repository.GetByNameAsync(other.Resource).Result;
+            _peers[other.Resource] = peer;
         }
 
-        var portResource = _portResources[other.Resource];
+        return peer;
+    }
+
+    static Port? GetDestinationPortGroup(Resource? peer, PortReference other)
+    {
+        var portResource = peer as IPortResource;
 
         if (portResource?.Ports == null)
             return null;

@@ -402,16 +402,16 @@ public sealed class YamlResourceCollection(
     public Task RemoveConnectionAsync(Connection connection) {
         return UpdateConnectionsWithLockAsync(list => {
             list.RemoveAll(c =>
-                (PortsMatch(c.A, connection.A) && PortsMatch(c.B, connection.B)) ||
-                (PortsMatch(c.A, connection.B) && PortsMatch(c.B, connection.A)));
+                (c.A.Matches(connection.A) && c.B.Matches(connection.B)) ||
+                (c.A.Matches(connection.B) && c.B.Matches(connection.A)));
         });
     }
 
     public Task RemoveConnectionsForPortAsync(PortReference port) {
         return UpdateConnectionsWithLockAsync(list => {
             list.RemoveAll(c =>
-                PortsMatch(c.A, port) ||
-                PortsMatch(c.B, port));
+                c.A.Matches(port) ||
+                c.B.Matches(port));
         });
     }
 
@@ -443,8 +443,8 @@ public sealed class YamlResourceCollection(
         Connection? connection =
             resourceCollection.Connections
                 .FirstOrDefault(c =>
-                    PortsMatch(c.A, port) ||
-                    PortsMatch(c.B, port));
+                    c.A.Matches(port) ||
+                    c.B.Matches(port));
 
         return Task.FromResult(connection);
     }
@@ -604,12 +604,6 @@ public sealed class YamlResourceCollection(
                 map[key] = value;
 
         return map;
-    }
-
-    private static bool PortsMatch(PortReference a, PortReference b) {
-        return a.Resource.Equals(b.Resource, StringComparison.OrdinalIgnoreCase)
-               && a.PortGroup == b.PortGroup
-               && a.PortIndex == b.PortIndex;
     }
 
     private async Task UpdateConnectionsWithLockAsync(Action<List<Connection>> action) {
