@@ -31,30 +31,31 @@
         }
 
 
-        @if (_tree is not null && _tree.ChildResources.Any())
-        {
-            <SystemDependencyTreeComponent Tree="_tree"/>
-        }
-        else
-        {
-            <div class="text-zinc-400 m-2">
-                No child systems / services
+        <section class="mt-6 space-y-3" data-testid="runs-here-section">
+            <h2 class="text-xs text-zinc-500 uppercase tracking-wider">Runs on @SystemName</h2>
+
+            @if (_tree is not null && _tree.ChildResources.Any())
+            {
+                <SystemDependencyTreeComponent Tree="_tree"/>
+            }
+            else
+            {
+                <div class="text-sm text-zinc-500">
+                    Nothing runs on @SystemName yet. Add a service or system below.
+                </div>
+            }
+
+            <div class="grid gap-4 md:grid-cols-2 pt-2">
+                <AddResourceComponent TResource="Service"
+                                      Placeholder="Service name"
+                                      OnCreated="NavigateToNewResource"
+                                      RunsOn="@(new List<string> { SystemName })"/>
+                <AddResourceComponent TResource="SystemResource"
+                                      Placeholder="System name"
+                                      OnCreated="NavigateToNewSystemResource"
+                                      RunsOn="@(new List<string> { SystemName })"/>
             </div>
-        }
-
-        <div class="m-4">
-            <AddResourceComponent TResource="Service"
-                                  Placeholder="Service name"
-                                  OnCreated="NavigateToNewResource"
-                                  RunsOn="@(new List<string> { SystemName })"/>
-
-        </div>
-        <div class="m-4">
-            <AddResourceComponent TResource="SystemResource"
-                                  Placeholder="System name"
-                                  OnCreated="NavigateToNewSystemResource"
-                                  RunsOn="@(new List<string> { SystemName })"/>
-        </div>
+        </section>
     }
 </div>
 
