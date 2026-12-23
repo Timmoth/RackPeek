@@ -15,7 +15,7 @@ public static class SystemFactsParser {
 
     /// <summary>Kernel-managed devices that are not disks anyone wants in an inventory.</summary>
     private static readonly string[] _ignoredBlockDevicePrefixes =
-        ["loop", "ram", "zram", "sr", "dm-", "fd", "md"];
+        ["loop", "ram", "zram", "sr", "dm-", "fd", "md", "zd"];
 
     public static SystemFacts Parse(RawSystemSnapshot raw) {
         var type = ParseType(raw);
@@ -132,10 +132,17 @@ public static class SystemFactsParser {
         return devices
             .Where(d => !_ignoredBlockDevicePrefixes.Any(p =>
                 d.Name.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
+            .Where(d => !IsEmmcReservedArea(d.Name))
             .Where(d => d.SizeBytes > 0)
             .Select(d => new DriveFact(DriveType(d), (int)DiscoveryUnits.BytesToWholeGb(d.SizeBytes)))
             .ToList();
     }
+
+    /// <summary>An eMMC chip lists its boot and RPMB areas as devices beside the disk itself.</summary>
+    private static bool IsEmmcReservedArea(string name) =>
+        name.StartsWith("mmcblk", StringComparison.OrdinalIgnoreCase)
+        && (name.Contains("boot", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith("rpmb", StringComparison.OrdinalIgnoreCase));
 
     private static string DriveType(BlockDeviceFact device) {
         if (device.Name.StartsWith("nvme", StringComparison.OrdinalIgnoreCase))
