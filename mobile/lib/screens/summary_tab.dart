@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../design.dart';
 import '../state/inventory_store.dart';
 import 'resources_tab.dart';
+import 'subnets_screen.dart';
 
 class SummaryTab extends StatelessWidget {
   const SummaryTab({
@@ -66,6 +67,13 @@ class SummaryTab extends StatelessWidget {
             (os) => ResourceFilter(kind: 'System', systemOs: os),
           ),
           _servicesPanel(services),
+          ScribeAction(
+            label: 'View subnets',
+            secondary: true,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => SubnetsScreen(store: store)),
+            ),
+          ),
           _tagPanel(
             'Tags',
             summary['tags'] as Map<String, dynamic>? ?? {},

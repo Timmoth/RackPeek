@@ -1,0 +1,188 @@
+version: 5
+resources:
+- kind: Server
+  name: zeta
+  ports:
+  - type: rj45
+    count: 8
+  - count: 2
+- kind: Server
+  name: Alpha_1
+  ports:
+  - type: rj45
+    count: 8
+  - count: 2
+- kind: Server
+  name: alpha-1
+  ports:
+  - type: rj45
+    count: 8
+  - count: 2
+- kind: Switch
+  name: core.sw 1
+  ports:
+  - type: rj45
+    count: 8
+  - count: 2
+- kind: Router
+  name: edge
+- kind: Firewall
+  name: fw
+  ports:
+  - type: rj45
+    count: 8
+  - count: 2
+- kind: AccessPoint
+  name: ap
+- kind: Ups
+  name: ups
+- kind: Desktop
+  name: desk
+- kind: Laptop
+  name: lap
+- kind: Other
+  name: büro
+- kind: System
+  name: pve
+  type: hypervisor
+  ip: 10.0.1.2
+  runsOn:
+  - zeta
+- kind: System
+  name: vm-b
+  type: VM
+  ip: 10.0.1.4
+  runsOn:
+  - pve
+- kind: System
+  name: vm-a
+  type: vm
+  runsOn:
+  - pve
+- kind: System
+  name: ct0
+  type: container
+  ip: 10.0.1.20
+  runsOn:
+  - pve
+- kind: System
+  name: ct1
+  type: container
+  ip: 10.0.1.21
+  runsOn:
+  - pve
+- kind: System
+  name: ct2
+  type: container
+  ip: 10.0.1.22
+  runsOn:
+  - pve
+- kind: System
+  name: ct3
+  type: container
+  ip: 10.0.1.23
+  runsOn:
+  - pve
+- kind: System
+  name: ct4
+  type: container
+  ip: 10.0.1.24
+  runsOn:
+  - pve
+- kind: System
+  name: ct5
+  type: container
+  ip: 10.0.1.25
+  runsOn:
+  - pve
+- kind: System
+  name: bare
+  type: baremetal
+  ip: 10.0.2.9
+  runsOn:
+  - Alpha_1
+- kind: System
+  name: cloud
+  ip: 10.0.1.99
+- kind: System
+  name: noip
+- kind: System
+  name: badip
+  ip: 10.0.300.1
+- kind: System
+  name: far
+  ip: 172.16.0.5
+- kind: System
+  name: loop1
+  runsOn:
+  - loop2
+- kind: System
+  name: loop2
+  runsOn:
+  - loop1
+- kind: Service
+  name: web
+  network:
+    port: 8000
+  runsOn:
+  - vm-b
+- kind: Service
+  name: Api
+  network:
+    port: 8001
+  runsOn:
+  - vm-b
+- kind: Service
+  name: db
+  network:
+    port: 8002
+  runsOn:
+  - vm-b
+- kind: Service
+  name: cache & co
+  network:
+    port: 8003
+  runsOn:
+  - vm-b
+- kind: Service
+  name: a<b
+  network:
+    port: 8004
+  runsOn:
+  - vm-b
+- kind: Service
+  name: solo
+  runsOn:
+  - ct3
+- kind: Service
+  name: orphan
+- kind: Service
+  name: onhw
+  runsOn:
+  - zeta
+connections:
+- a:
+    resource: zeta
+    portGroup: 0
+    portIndex: 1
+  b:
+    resource: core.sw 1
+    portGroup: 0
+    portIndex: 7
+- a:
+    resource: Alpha_1
+    portGroup: 1
+    portIndex: 0
+  b:
+    resource: core.sw 1
+    portGroup: 0
+    portIndex: 2
+  label: uplink
+- a:
+    resource: fw
+    portGroup: 0
+    portIndex: 0
+  b:
+    resource: alpha-1
+    portGroup: 1
+    portIndex: 1

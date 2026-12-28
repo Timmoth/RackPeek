@@ -1,6 +1,12 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
+
+import 'inventory_change.dart';
+
+String formatDecimal(double value) =>
+    value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value';
+
+String counted(int count, String noun) =>
+    '$count $noun${count == 1 ? '' : 's'}';
 
 /// Parsed `GET /api/inventory` document. One flat [Resource] shape carries
 /// every kind's optional fields; kind-specific parsing decides which are set.
@@ -17,27 +23,24 @@ class InventoryDocument {
   final List<Connection> connections;
   final Map<String, dynamic> _raw;
 
-  Map<String, dynamic> toJson() => _copyMap(_raw);
+  Map<String, dynamic> toJson() => copyJson(_raw);
 
-  InventoryDocument withResourcePatch(Map<String, dynamic> patch) {
+  factory InventoryDocument.empty() => InventoryDocument.fromJson({
+    'version': currentVersion,
+    'resources': <dynamic>[],
+    'connections': <dynamic>[],
+  });
+
+  static const currentVersion = 5;
+
+  InventoryDocument withChanges(Iterable<InventoryChange> changes) {
+    if (changes.isEmpty) return this;
     final next = toJson();
-    final resources = (next['resources'] as List<dynamic>? ?? [])
-        .map((resource) => Map<String, dynamic>.from(resource as Map))
-        .toList();
-    final kind = patch['kind']?.toString();
-    final name = patch['name']?.toString();
-    final index = resources.indexWhere(
-      (resource) =>
-          resource['kind'] == kind &&
-          resource['name'].toString().toLowerCase() == name?.toLowerCase(),
-    );
-
-    if (index < 0) {
-      resources.add(_copyMap(patch));
-    } else {
-      _mergeMap(resources[index], patch);
+    next['resources'] ??= <dynamic>[];
+    next['connections'] ??= <dynamic>[];
+    for (final change in changes) {
+      change.applyTo(next);
     }
-    next['resources'] = resources;
     return InventoryDocument.fromJson(next);
   }
 
@@ -50,28 +53,8 @@ class InventoryDocument {
       connections: (json['connections'] as List<dynamic>? ?? [])
           .map((e) => Connection.fromJson(e as Map<String, dynamic>))
           .toList(),
-      raw: _copyMap(json),
+      raw: copyJson(json),
     );
-  }
-
-  static Map<String, dynamic> _copyMap(Map source) =>
-      Map<String, dynamic>.from(jsonDecode(jsonEncode(source)) as Map);
-
-  static void _mergeMap(
-    Map<String, dynamic> target,
-    Map<String, dynamic> patch,
-  ) {
-    for (final entry in patch.entries) {
-      final current = target[entry.key];
-      final value = entry.value;
-      if (current is Map && value is Map) {
-        final nested = Map<String, dynamic>.from(current);
-        _mergeMap(nested, Map<String, dynamic>.from(value));
-        target[entry.key] = nested;
-      } else {
-        target[entry.key] = value;
-      }
-    }
   }
 
   Resource? byName(String name) {
@@ -91,15 +74,19 @@ class InventoryDocument {
         .toList();
   }
 
-  List<Connection> connectionsFor(String name) {
-    return connections
-        .where(
-          (c) =>
-              c.a.resource.toLowerCase() == name.toLowerCase() ||
-              c.b.resource.toLowerCase() == name.toLowerCase(),
-        )
-        .toList();
+  bool hasPort(PortReference port) {
+    final ports = byName(port.resource)?.ports ?? const [];
+    return port.portGroup >= 0 &&
+        port.portGroup < ports.length &&
+        port.portIndex >= 0 &&
+        port.portIndex < (ports[port.portGroup].count ?? 0);
   }
+
+  Connection? connectionAt(PortReference port) =>
+      connections.where((connection) => connection.touches(port)).firstOrNull;
+
+  List<Connection> connectionsFor(String name) =>
+      connections.where((connection) => connection.involves(name)).toList();
 }
 
 class Resource {
@@ -164,6 +151,11 @@ class Resource {
 
   final Network? network;
   final List<Network> endpoints;
+
+  bool get hasProcessors =>
+      const ['Server', 'Desktop', 'Laptop'].contains(kind);
+
+  bool get hasDrives => hasProcessors || kind == 'System';
 
   bool get isHardware => const [
     'Server',
@@ -322,7 +314,7 @@ class PortGroup {
 
   String describe() => [
     '${count ?? 0} × ${type ?? 'port'}',
-    if (speed != null) '${speed!.toStringAsFixed(0)} Gbps',
+    if (speed != null) '${formatDecimal(speed!)} Gbps',
   ].join(' · ');
 }
 
@@ -361,12 +353,27 @@ class Connection {
     notes: json['notes'] as String?,
   );
 
+  bool involves(String name) =>
+      sameName(a.resource, name) || sameName(b.resource, name);
+
+  bool touches(PortReference port) => a.matches(port) || b.matches(port);
+
+  Connection renamed(String from, String to) => Connection(
+    a: a.renamed(from, to),
+    b: b.renamed(from, to),
+    label: label,
+    notes: notes,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'a': a.toJson(),
+    'b': b.toJson(),
+    if (label != null) 'label': label,
+    if (notes != null) 'notes': notes,
+  };
+
   String describe() {
-    final ends = [
-      '${a.resource}:${a.portGroup}.$a.portIndex',
-      '${b.resource}:${b.portGroup}.$b.portIndex',
-    ];
-    final link = ends.join(' ↔ ');
+    final link = '${a.describe()} ↔ ${b.describe()}';
     return label != null && label!.isNotEmpty ? '$link  ($label)' : link;
   }
 }
@@ -380,6 +387,30 @@ class PortReference {
   final String resource;
   final int portGroup;
   final int portIndex;
+
+  bool matches(PortReference other) =>
+      sameName(resource, other.resource) &&
+      portGroup == other.portGroup &&
+      portIndex == other.portIndex;
+
+  PortReference renamed(String from, String to) => PortReference(
+    resource: sameName(resource, from) ? to : resource,
+    portGroup: portGroup,
+    portIndex: portIndex,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'resource': resource,
+    'portGroup': portGroup,
+    'portIndex': portIndex,
+  };
+
+  String describe() {
+    final port = 'port ${portIndex + 1}';
+    return portGroup == 0
+        ? '$resource ($port)'
+        : '$resource (group ${portGroup + 1}, $port)';
+  }
 
   factory PortReference.fromJson(Map<String, dynamic> json) => PortReference(
     resource: json['resource'] as String? ?? '',

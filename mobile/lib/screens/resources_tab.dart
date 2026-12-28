@@ -125,8 +125,16 @@ class _ResourcesTabState extends State<ResourcesTab> {
       )) {
         return true;
       }
-      final ip = r.ip ?? r.network?.ip;
-      return ip != null && ip.toLowerCase().contains(query);
+      return [
+        r.ip,
+        r.network?.ip,
+        r.network?.url,
+        for (final endpoint in r.endpoints) endpoint.ip,
+        r.model,
+        r.os,
+        r.description,
+        r.notes,
+      ].any((text) => text != null && text.toLowerCase().contains(query));
     }).toList()..sort((a, b) {
       final byKind = a.kind.compareTo(b.kind);
       return byKind != 0 ? byKind : a.name.compareTo(b.name);
@@ -195,7 +203,7 @@ class _ResourcesTabState extends State<ResourcesTab> {
             TextField(
               controller: _searchController,
               decoration: const InputDecoration(
-                hintText: 'Search names, IPs, tags, labels',
+                hintText: 'Search names, IPs, tags, notes',
                 prefixIcon: Icon(Icons.search),
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(vertical: 10),
@@ -301,9 +309,14 @@ class _ResourcesTabState extends State<ResourcesTab> {
   Widget _list(BuildContext context) {
     final visible = _visible;
     if (visible.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(ScribeSpacing.panelPadding),
-        child: Text('Nothing matches.', style: ScribeType.metadata),
+      return Padding(
+        padding: const EdgeInsets.all(ScribeSpacing.panelPadding),
+        child: Text(
+          _hasFilters
+              ? 'Nothing matches.'
+              : 'No resources yet. Tap Add to create your first one.',
+          style: ScribeType.metadata,
+        ),
       );
     }
 

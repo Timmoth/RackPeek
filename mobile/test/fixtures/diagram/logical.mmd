@@ -1,0 +1,48 @@
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'step', 'nodeSpacing': 10, 'rankSpacing': 10, 'padding': 0, 'htmlLabels': true, 'subGraphTitleMargin': {'top': 0, 'bottom': 0}, 'titleTopMargin': 0}, 'securityLevel': 'loose', 'elk': {'algorithm': 'layered', 'padding': '[top=0,bottom=4,left=6,right=6]', 'spacing.nodeNode': 8, 'spacing.nodeNodeBetweenLayers': 8, 'spacing.componentComponent': 6, 'layered.spacing.nodeNodeBetweenLayers': 8, 'nodeLabels.placement': '[H_CENTER, V_TOP, INSIDE]'}, 'themeVariables': {'edgeLabelBackground': 'transparent', 'clusterBkg': 'transparent', 'clusterBorder': '#3f3f46'}}}%%
+flowchart TD
+    classDef rpknode fill:#1f2937,stroke:#52525b,color:#e5e7eb,stroke-width:1px,stroke-dasharray:3 3
+    classDef rpkgroup fill:none,stroke:#3f3f46,color:#a1a1aa,stroke-width:1px,stroke-dasharray:3 3
+
+    classDef rpkrow fill:none,stroke:none,color:transparent
+
+    subgraph g_10_0_1_0_24 ["10.0.1.0/24"]
+        subgraph g_10_0_1_0_24__zeta ["zeta"]
+            n_vm_b("<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>vm-b - <span style='color:#9ca3af'>10.0.1.4</span></div><hr style='border:none;border-top:1px dashed #52525b;margin:6px 0'><table style='border-collapse:collapse;font-size:11px'><tr><td style='padding:2px 10px 2px 0;white-space:nowrap'><span style='color:#e5e7eb'>a&lt;b</span><span style='color:#71717a'>:8004</span></td><td style='padding:2px 10px 2px 0;white-space:nowrap'><span style='color:#e5e7eb'>Api</span><span style='color:#71717a'>:8001</span></td><td style='padding:2px 10px 2px 0;white-space:nowrap'><span style='color:#e5e7eb'>cache &amp; co</span><span style='color:#71717a'>:8003</span></td></tr><tr><td style='padding:2px 10px 2px 0;white-space:nowrap'><span style='color:#e5e7eb'>db</span><span style='color:#71717a'>:8002</span></td><td style='padding:2px 10px 2px 0;white-space:nowrap'><span style='color:#e5e7eb'>web</span><span style='color:#71717a'>:8000</span></td><td></td></tr></table></div>"):::rpknode
+            subgraph g_10_0_1_0_24__zeta__srow0 [" "]
+                direction LR
+                n_pve(["<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>pve - <span style='color:#9ca3af'>10.0.1.2</span></div></div>"]):::rpknode
+                n_vm_a("<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>vm-a - <span style='color:#9ca3af'>10.0.1.2</span></div></div>"):::rpknode
+                n_ct0{{"<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>ct0 - <span style='color:#9ca3af'>10.0.1.20</span></div></div>"}}:::rpknode
+                n_ct1{{"<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>ct1 - <span style='color:#9ca3af'>10.0.1.21</span></div></div>"}}:::rpknode
+            end
+            n_pve ~~~ n_vm_a ~~~ n_ct0 ~~~ n_ct1
+            subgraph g_10_0_1_0_24__zeta__srow1 [" "]
+                direction LR
+                n_ct2{{"<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>ct2 - <span style='color:#9ca3af'>10.0.1.22</span></div></div>"}}:::rpknode
+                n_ct3{{"<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>ct3 - <span style='color:#9ca3af'>10.0.1.23</span></div><hr style='border:none;border-top:1px dashed #52525b;margin:6px 0'><table style='border-collapse:collapse;font-size:11px'><tr><td style='padding:2px 10px 2px 0;white-space:nowrap'><span style='color:#e5e7eb'>solo</span></td><td></td><td></td></tr></table></div>"}}:::rpknode
+                n_ct4{{"<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>ct4 - <span style='color:#9ca3af'>10.0.1.24</span></div></div>"}}:::rpknode
+                n_ct5{{"<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>ct5 - <span style='color:#9ca3af'>10.0.1.25</span></div></div>"}}:::rpknode
+            end
+            n_ct2 ~~~ n_ct3 ~~~ n_ct4 ~~~ n_ct5
+        end
+        n_cloud["<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>cloud - <span style='color:#9ca3af'>10.0.1.99</span></div></div>"]:::rpknode
+    end
+    subgraph g_10_0_2_0_24 ["10.0.2.0/24"]
+        subgraph g_10_0_2_0_24__alpha_1 ["Alpha_1"]
+            n_bare["<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>bare - <span style='color:#9ca3af'>10.0.2.9</span></div></div>"]:::rpknode
+        end
+    end
+    subgraph g_172_16_0_0_24 ["172.16.0.0/24"]
+        n_far["<div style='text-align:left;font-family:system-ui;padding:4px 6px'><div style='font-weight:600;font-size:14px'>far - <span style='color:#9ca3af'>172.16.0.5</span></div></div>"]:::rpknode
+    end
+
+    n_vm_b ~~~ g_10_0_1_0_24__zeta__srow0 ~~~ g_10_0_1_0_24__zeta__srow1
+    g_10_0_1_0_24 ~~~ g_10_0_2_0_24 ~~~ g_172_16_0_0_24
+
+    class g_10_0_1_0_24__zeta rpkgroup
+    class g_10_0_1_0_24 rpkgroup
+    class g_10_0_2_0_24__alpha_1 rpkgroup
+    class g_10_0_2_0_24 rpkgroup
+    class g_172_16_0_0_24 rpkgroup
+    class g_10_0_1_0_24__zeta__srow0 rpkrow
+    class g_10_0_1_0_24__zeta__srow1 rpkrow

@@ -174,7 +174,7 @@ class ScribeAction extends StatelessWidget {
                 height: 20,
                 child: CircularProgressIndicator(
                     strokeWidth: 2, color: foreground))
-            : Text(label, style: ScribeType.title),
+            : Text(label, style: ScribeType.title.copyWith(color: foreground)),
       ),
     );
   }
@@ -203,7 +203,6 @@ class FilterPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(ScribeSpacing.minTarget / 2),
         child: Container(
           height: ScribeSpacing.minTarget - 4,
-          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: selected ? ScribeColors.accent : ScribeColors.surface,
@@ -213,12 +212,15 @@ class FilterPill extends StatelessWidget {
               color: selected ? ScribeColors.accent : ScribeColors.strongSeparator,
             ),
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : ScribeColors.primaryText,
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: selected ? Colors.white : ScribeColors.primaryText,
+              ),
             ),
           ),
         ),

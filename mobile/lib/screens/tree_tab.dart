@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../data/inventory_files.dart';
 import '../design.dart';
 import '../models/inventory.dart';
 import '../state/inventory_store.dart';
+import 'diagram_screen.dart';
 import 'resource_detail_screen.dart';
 
 class TreeTab extends StatelessWidget {
-  const TreeTab({super.key, required this.store});
+  const TreeTab({
+    super.key,
+    required this.store,
+    this.files = const DeviceInventoryFiles(),
+  });
 
   final InventoryStore store;
+  final InventoryFiles files;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +39,18 @@ class TreeTab extends StatelessWidget {
       ..sort((a, b) => a.name.compareTo(b.name));
 
     if (roots.isEmpty) {
-      return const ScribeSpinner();
+      return const ScribeSheet(
+        children: [
+          Text('Containment', style: ScribeType.hero),
+          SurfacePanel(
+            child: Text(
+              'No resources yet. Add one from the Resources tab to see how '
+              'your infrastructure fits together.',
+              style: ScribeType.body,
+            ),
+          ),
+        ],
+      );
     }
 
     return RefreshIndicator(
@@ -40,6 +58,13 @@ class TreeTab extends StatelessWidget {
       child: ScribeSheet(
         children: [
           const Text('Containment', style: ScribeType.hero),
+          ScribeAction(
+            label: 'View diagram',
+            secondary: true,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => DiagramScreen(store: store, files: files),
+            )),
+          ),
           SurfacePanel(
             padding: const EdgeInsets.symmetric(
                 vertical: 8, horizontal: ScribeSpacing.panelPadding),

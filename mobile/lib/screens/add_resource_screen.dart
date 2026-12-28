@@ -15,8 +15,17 @@ class AddResourceScreen extends StatefulWidget {
 
 class _AddResourceScreenState extends State<AddResourceScreen> {
   static const _kinds = [
-    'Server', 'Switch', 'Router', 'Firewall', 'AccessPoint', 'Desktop',
-    'Laptop', 'Ups', 'Other', 'System', 'Service',
+    'Server',
+    'Switch',
+    'Router',
+    'Firewall',
+    'AccessPoint',
+    'Desktop',
+    'Laptop',
+    'Ups',
+    'Other',
+    'System',
+    'Service',
   ];
 
   String _kind = 'Server';
@@ -43,20 +52,20 @@ class _AddResourceScreenState extends State<AddResourceScreen> {
 
   bool get _needsParent => _kind == 'System' || _kind == 'Service';
 
+  void _selectKind(String kind) {
+    setState(() {
+      _kind = kind;
+      if (!_parentCandidates.any((c) => c.name == _parent)) _parent = null;
+    });
+  }
+
   Future<void> _create() async {
     final name = _name.text.trim();
     setState(() => _error = null);
 
-    if (name.isEmpty) {
-      setState(() => _error = 'A name is required.');
-      return;
-    }
-    if (name.length > 50) {
-      setState(() => _error = 'Names are limited to 50 characters.');
-      return;
-    }
-    if (widget.store.document?.byName(name) != null) {
-      setState(() => _error = 'A resource named "$name" already exists.');
+    final nameError = widget.store.nameError(name);
+    if (nameError != null) {
+      setState(() => _error = nameError);
       return;
     }
     if (_needsParent && _parent == null) {
@@ -64,10 +73,7 @@ class _AddResourceScreenState extends State<AddResourceScreen> {
       return;
     }
 
-    final resource = <String, Object?>{
-      'kind': _kind,
-      'name': name,
-    };
+    final resource = <String, Object?>{'kind': _kind, 'name': name};
     if (_needsParent && _parent != null) resource['runsOn'] = [_parent];
 
     try {
@@ -102,7 +108,7 @@ class _AddResourceScreenState extends State<AddResourceScreen> {
                   children: [
                     for (final kind in _kinds)
                       InkWell(
-                        onTap: () => setState(() => _kind = kind),
+                        onTap: () => _selectKind(kind),
                         borderRadius: BorderRadius.circular(10),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -139,20 +145,33 @@ class _AddResourceScreenState extends State<AddResourceScreen> {
                 ),
                 if (_needsParent) ...[
                   const SizedBox(height: ScribeSpacing.majorSectionGap),
-                  SectionLabel(_kind == 'Service' ? 'Runs on (system)' : 'Runs on'),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    initialValue: _parent,
-                    decoration: const InputDecoration(hintText: 'Choose a parent'),
-                    items: [
-                      for (final candidate in _parentCandidates)
-                        DropdownMenuItem(
-                          value: candidate.name,
-                          child: Text(candidate.name),
-                        ),
-                    ],
-                    onChanged: (v) => setState(() => _parent = v),
+                  SectionLabel(
+                    _kind == 'Service' ? 'Runs on (system)' : 'Runs on',
                   ),
+                  const SizedBox(height: 8),
+                  if (_parentCandidates.isEmpty)
+                    Text(
+                      _kind == 'Service'
+                          ? 'Add a system first, then add the services it runs.'
+                          : 'Add the hardware it runs on first, such as a server.',
+                      style: ScribeType.metadata,
+                    )
+                  else
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(_kind),
+                      initialValue: _parent,
+                      decoration: const InputDecoration(
+                        hintText: 'Choose a parent',
+                      ),
+                      items: [
+                        for (final candidate in _parentCandidates)
+                          DropdownMenuItem(
+                            value: candidate.name,
+                            child: Text(candidate.name),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => _parent = v),
+                    ),
                 ],
               ],
             ),

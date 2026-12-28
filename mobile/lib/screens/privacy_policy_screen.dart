@@ -16,15 +16,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
       ),
       body: ScribeSheet(
         children: const [
-          Text('Effective date: 22 October 2026', style: ScribeType.metadata),
+          Text('Effective date: 28 December 2026', style: ScribeType.metadata),
           Text(
-            'RackPeek for iOS connects to a RackPeek server that you choose and operate.',
+            'RackPeek works with an inventory stored on this device, or with a RackPeek server that you choose and operate.',
             style: ScribeType.body,
           ),
           _PolicySection(
             title: 'Information the app uses',
             body:
-                'The server address and API key you enter are saved in secure storage on your device. The app sends the API key with requests to that server. Inventory is received from the server and shown in the app; changes you make are sent back to it. The RackPeek app publisher does not receive this information through an app-operated service. Your server operator may keep its own logs and inventory.',
+                'Your inventory is stored on this device so you can view and edit it offline. If you connect to a server, its address and the API key you enter are also saved in secure storage on this device. The app sends the API key with requests to that server. Inventory is received from the server and shown in the app, and changes you make while connected are sent back to it. Changes made in offline mode are only sent if you connect to a server and choose to upload them. If you export the inventory, the file goes only where you choose to save or send it. Links you tap open in your browser, outside the app. The RackPeek app publisher does not receive this information through an app-operated service. Your server operator may keep its own logs and inventory.',
           ),
           _PolicySection(
             title: 'Network security',
@@ -39,7 +39,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           _PolicySection(
             title: 'Your choices',
             body:
-                'Choose Disconnect in settings to remove the saved server address and API key from this device. This does not delete information from your RackPeek server.',
+                'Choose Use offline mode in settings to remove the saved server address and API key from this device. This does not delete the inventory stored on this device or information on your RackPeek server.',
           ),
           _PolicySection(
             title: "Children's privacy",
