@@ -36,11 +36,11 @@ void main() {
     );
 
     expect(
-      find.text('Published endpoint: 192.168.1.10:8096 (TCP)'),
+      find.text('192.168.1.10:8096 (TCP)'),
       findsOneWidget,
     );
     expect(
-      find.text('Published endpoint: 192.168.1.11:8920 (UDP)'),
+      find.text('192.168.1.11:8920 (UDP)'),
       findsOneWidget,
     );
 

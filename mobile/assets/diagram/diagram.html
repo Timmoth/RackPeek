@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=10">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' file: blob:; style-src 'unsafe-inline'">
+  <title>Diagram</title>
+  <style>
+    html, body { margin: 0; background: #18181b; }
+    body { padding: 16px; }
+    #diagram svg { display: block; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div id="diagram" role="img"></div>
+  <script src="mermaid.min.js"></script>
+  <script>
+    const moduleUrl = (code) => URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    let count = 0;
+
+    async function loadLayout(chunk, render) {
+      const url = moduleUrl(render.replace(/from"\.\/[^"]+"/, `from"${moduleUrl(chunk)}"`));
+      const layout = await import(url);
+      mermaid.registerLayoutLoaders([
+        { name: "elk", loader: async () => layout, algorithm: "elk.layered" }
+      ]);
+    }
+
+    async function draw(source, label, chunk, render) {
+      try {
+        if (count++ === 0) {
+          mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true, securityLevel: "antiscript", theme: "dark", fontFamily: "system-ui, sans-serif" });
+          await loadLayout(chunk, render);
+        }
+        const { svg } = await mermaid.render(`rackpeek-${count}`, source);
+        const host = document.getElementById("diagram");
+        host.innerHTML = svg;
+        host.setAttribute("aria-label", label);
+        Diagram.postMessage("drawn");
+      } catch (error) {
+        Diagram.postMessage(`error: ${error}`);
+      }
+    }
+  </script>
+</body>
+</html>

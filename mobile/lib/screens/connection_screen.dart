@@ -6,6 +6,9 @@ import 'package:http/http.dart' as http;
 import '../data/api_client.dart';
 import '../data/settings_store.dart';
 import '../design.dart';
+import '../models/inventory.dart';
+import '../models/inventory_change.dart';
+import '../state/inventory_store.dart';
 import 'home_shell.dart';
 import 'privacy_policy_screen.dart';
 
@@ -175,20 +178,26 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
 
   Future<bool?> _resolveLocalChanges(RackPeekApi api, String baseUrl) async {
     final state = await widget.settings.loadOfflineState();
-    final pending = state?['pendingChanges'];
-    final hasPending = pending is List && pending.isNotEmpty;
-    var upload = false;
+    var pending = InventoryStore.readPendingChanges(state);
 
-    if (hasPending) {
+    if (pending.isNotEmpty) {
       if (!mounted) return false;
+      final deleted = pending.whereType<DeleteChange>().map((c) => c.name);
       final choice = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Local changes found'),
           content: Text(
-            '${pending.length} change(s) are saved on this phone. '
-            'Upload them to $baseUrl, or discard them and use the server inventory?',
+            [
+              '${counted(pending.length, 'change')} saved on this phone. '
+                  'Upload them to $baseUrl, or discard them and use the '
+                  'server inventory?',
+              if (deleted.isNotEmpty)
+                'Uploading also deletes ${deleted.join(', ')} from the server.',
+              'Discarding cannot be undone. To keep a copy, cancel and export '
+                  'the inventory from Settings first.',
+            ].join('\n\n'),
           ),
           actions: [
             TextButton(
@@ -207,25 +216,14 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         ),
       );
       if (choice == null) return null;
-      upload = choice;
-      if (upload) {
-        final rawDocument = state?['document'];
-        final version = rawDocument is Map
-            ? rawDocument['version'] as int? ?? 5
-            : 5;
-        for (final change in pending.whereType<Map>()) {
-          await api.upsert({
-            'version': version,
-            'resources': [Map<String, dynamic>.from(change)],
-          });
-        }
-      }
+      if (!choice) pending = [];
     }
 
     final serverDocument = await api.getDocument();
     await widget.settings.saveOfflineState({
       'document': serverDocument.toJson(),
-      'pendingChanges': <Map<String, dynamic>>[],
+      'pendingChanges': [for (final change in pending) change.toJson()],
+      'lastSyncedAt': DateTime.now().toIso8601String(),
     });
     return true;
   }

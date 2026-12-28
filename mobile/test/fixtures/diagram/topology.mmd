@@ -1,0 +1,22 @@
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'step', 'nodeSpacing': 60, 'rankSpacing': 80, 'padding': 20, 'subGraphTitleMargin': {'top': 12, 'bottom': 12}}, 'elk': {'algorithm': 'layered', 'aspectRatio': 0.5, 'layered.wrapping.strategy': 'MULTI_EDGE', 'layered.nodePlacement.strategy': 'BRANDES_KOEPF'}, 'themeVariables': {'edgeLabelBackground': 'transparent', 'clusterBkg': 'transparent', 'clusterBorder': '#3f3f46'}}}%%
+flowchart TD
+    classDef rpknode fill:#1f2937,stroke:#52525b,color:#e5e7eb,stroke-width:1px,stroke-dasharray:3 3
+    classDef rpkgroup fill:none,stroke:#3f3f46,color:#a1a1aa,stroke-width:1px,stroke-dasharray:3 3
+
+    n_ap(("ap<br/>accesspoint")):::rpknode
+    n_desk("desk<br/>desktop"):::rpknode
+    n_fw{{"fw<br/>firewall"}}:::rpknode
+    n_lap("lap<br/>laptop"):::rpknode
+    n_büro["büro<br/>other"]:::rpknode
+    n_edge(["edge<br/>router"]):::rpknode
+    n_alpha_1[("alpha-1<br/>server")]:::rpknode
+    n_alpha_1_2[("Alpha_1<br/>server")]:::rpknode
+    n_zeta[("zeta<br/>server")]:::rpknode
+    n_core_sw_1[["core.sw 1<br/>switch"]]:::rpknode
+    n_ups{"ups<br/>ups"}:::rpknode
+
+    n_zeta ---|"rj451 ↔ rj457"| n_core_sw_1
+    n_alpha_1_2 ---|"uplink"| n_core_sw_1
+    n_fw ---|"rj450 ↔ port1"| n_alpha_1
+
+    linkStyle default stroke:#52525b,stroke-width:1.25px,stroke-dasharray:4 4,fill:none

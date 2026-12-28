@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
-import '../data/payload.dart';
 import '../design.dart';
 import '../models/inventory.dart';
+import '../models/inventory_change.dart';
+import '../models/port_changes.dart';
 import '../state/inventory_store.dart';
+import 'parts_editor.dart';
 
 class EditResourceScreen extends StatefulWidget {
   const EditResourceScreen({
@@ -45,6 +49,10 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
   late List<String> _runsOn;
   late final Map<TextEditingController, String> _initialText;
 
+  late final Map<String, List<Map<String, dynamic>>> _initialParts;
+  late final Map<String, List<Map<String, dynamic>>> _parts;
+  late List<int?> _portOrigins;
+
   String? _error;
 
   static const _systemTypes = [
@@ -65,20 +73,20 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
     _model = TextEditingController(text: r.model ?? '');
     _description = TextEditingController(text: r.description ?? '');
     _ramSize = TextEditingController(
-      text: r.ram?.size != null ? r.ram!.size!.toStringAsFixed(0) : '',
+      text: r.ram?.size != null ? formatDecimal(r.ram!.size!) : '',
     );
     _ramMts = TextEditingController(text: r.ram?.mts?.toString() ?? '');
     _os = TextEditingController(text: r.os ?? '');
     _cores = TextEditingController(text: r.cores?.toString() ?? '');
     _systemRam = TextEditingController(
-      text: r.ramGb != null ? r.ramGb!.toStringAsFixed(0) : '',
+      text: r.ramGb != null ? formatDecimal(r.ramGb!) : '',
     );
     _ip = TextEditingController(text: r.ip ?? r.network?.ip ?? '');
     _port = TextEditingController(text: r.network?.port?.toString() ?? '');
     _protocol = TextEditingController(text: r.network?.protocol ?? '');
     _url = TextEditingController(text: r.network?.url ?? '');
     _speed = TextEditingController(
-      text: r.speed != null ? r.speed!.toStringAsFixed(0) : '',
+      text: r.speed != null ? formatDecimal(r.speed!) : '',
     );
     _va = TextEditingController(text: r.va?.toString() ?? '');
     _notes = TextEditingController(text: r.notes ?? '');
@@ -91,6 +99,18 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
     _tags = List.of(r.tags);
     _labels = Map.of(r.labels);
     _runsOn = List.of(r.runsOn);
+
+    final raw = findResource(
+      widget.store.document?.toJson() ?? const {},
+      r.name,
+    );
+    _initialParts = {
+      for (final key in const ['cpus', 'drives', 'gpus', 'ports'])
+        key: (raw?[key] as List<dynamic>? ?? const [])
+            .cast<Map<String, dynamic>>(),
+    };
+    _parts = Map.of(_initialParts);
+    _portOrigins = [for (var i = 0; i < _initialParts['ports']!.length; i++) i];
 
     _initialText = {
       for (final controller in _trackedControllers) controller: controller.text,
@@ -132,8 +152,12 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
         _type != r.type ||
         !_listEquals(_tags, r.tags) ||
         !_mapsEqual(_labels, r.labels) ||
-        !_listEquals(_runsOn, r.runsOn);
+        !_listEquals(_runsOn, r.runsOn) ||
+        _parts.keys.any(_partsChanged);
   }
+
+  bool _partsChanged(String key) =>
+      jsonEncode(_parts[key]) != jsonEncode(_initialParts[key]);
 
   @override
   void dispose() {
@@ -164,99 +188,132 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
     super.dispose();
   }
 
-  Map<String, Object?> _scalarFields() {
+  /// The edit that turns the saved resource into what the form shows.
+  EditChange _edit() {
     final r = widget.resource;
-    final fields = <String, Object?>{};
+    final set = <String, dynamic>{};
+    final clear = <List<String>>[];
 
-    void maybeString(
-      String key,
-      TextEditingController controller,
-      String? original,
-    ) {
+    void put(List<String> path, Object? value) {
+      if (value == null || (value is List && value.isEmpty)) {
+        clear.add(path);
+        return;
+      }
+      var target = set;
+      for (final key in path.take(path.length - 1)) {
+        target =
+            target.putIfAbsent(key, () => <String, dynamic>{})
+                as Map<String, dynamic>;
+      }
+      target[path.last] = value;
+    }
+
+    void text(List<String> path, TextEditingController controller) {
+      if (controller.text == _initialText[controller]) return;
       final value = controller.text.trim();
-      if (value.isEmpty) return;
-      if (value != (original ?? '')) fields[key] = value;
+      put(path, value.isEmpty ? null : value);
     }
 
-    void maybeInt(String key, TextEditingController controller, int? original) {
-      final value = int.tryParse(controller.text.trim());
-      if (value == null || value == original) return;
-      fields[key] = value;
-    }
-
-    void maybeDouble(
-      String key,
+    void number(
+      List<String> path,
       TextEditingController controller,
-      double? original,
-    ) {
-      final value = double.tryParse(controller.text.trim());
-      if (value == null || value == original) return;
-      fields[key] = value;
+      String label, {
+      bool decimal = false,
+    }) {
+      if (controller.text == _initialText[controller]) return;
+      final value = controller.text.trim();
+      if (value.isEmpty) return put(path, null);
+      final parsed = decimal ? double.tryParse(value) : int.tryParse(value);
+      if (parsed == null || parsed < 0) {
+        throw FormatException(
+          decimal
+              ? '$label must be a number.'
+              : '$label must be a whole number.',
+        );
+      }
+      put(path, parsed);
     }
 
     switch (r.kind) {
       case 'Server':
-        maybeString('model', _model, r.model);
-        final serverRam = _ramPatch();
-        if (serverRam != null) fields['ram'] = serverRam;
-        if (_ipmi != r.ipmi && _ipmi != null) fields['ipmi'] = _ipmi;
+        number(const ['ram', 'size'], _ramSize, 'RAM', decimal: true);
+        number(const ['ram', 'mts'], _ramMts, 'RAM speed');
+        if (_ipmi != r.ipmi) put(const ['ipmi'], _ipmi);
       case 'Desktop' || 'Laptop':
-        maybeString('model', _model, r.model);
-        final portableRam = _ramPatch();
-        if (portableRam != null) fields['ram'] = portableRam;
+        text(const ['model'], _model);
+        number(const ['ram', 'size'], _ramSize, 'RAM', decimal: true);
+        number(const ['ram', 'mts'], _ramMts, 'RAM speed');
       case 'Switch' || 'Router' || 'Firewall':
-        maybeString('model', _model, r.model);
-        if (_managed != r.managed && _managed != null) {
-          fields['managed'] = _managed;
-        }
-        if (_poe != r.poe && _poe != null) fields['poe'] = _poe;
+        text(const ['model'], _model);
+        if (_managed != r.managed) put(const ['managed'], _managed);
+        if (_poe != r.poe) put(const ['poe'], _poe);
       case 'AccessPoint':
-        maybeString('model', _model, r.model);
-        maybeDouble('speed', _speed, r.speed);
+        text(const ['model'], _model);
+        number(const ['speed'], _speed, 'Speed', decimal: true);
       case 'Ups':
-        maybeString('model', _model, r.model);
-        maybeInt('va', _va, r.va);
+        text(const ['model'], _model);
+        number(const ['va'], _va, 'VA');
       case 'Other':
-        maybeString('model', _model, r.model);
-        maybeString('description', _description, r.description);
+        text(const ['model'], _model);
+        text(const ['description'], _description);
       case 'System':
-        if (_type != null && _type != r.type) fields['type'] = _type;
-        maybeString('os', _os, r.os);
-        maybeInt('cores', _cores, r.cores);
-        maybeDouble('ram', _systemRam, r.ramGb);
-        maybeString('ip', _ip, r.ip);
-        if (!_listEquals(_runsOn, r.runsOn)) fields['runsOn'] = _runsOn;
+        if (_type != r.type) put(const ['type'], _type);
+        text(const ['os'], _os);
+        number(const ['cores'], _cores, 'Cores');
+        number(const ['ram'], _systemRam, 'RAM', decimal: true);
+        text(const ['ip'], _ip);
       case 'Service':
-        final network = <String, Object?>{};
-        maybeNetwork(network);
-        if (network.isNotEmpty) fields['network'] = network;
-        if (!_listEquals(_runsOn, r.runsOn)) fields['runsOn'] = _runsOn;
+        text(const ['network', 'ip'], _ip);
+        number(const ['network', 'port'], _port, 'Port');
+        text(const ['network', 'protocol'], _protocol);
+        text(const ['network', 'url'], _url);
+        _updateEndpoints(set, clear);
     }
-    return fields;
+    if (!_listEquals(_runsOn, r.runsOn)) put(const ['runsOn'], _runsOn);
+    for (final key in _parts.keys.where(_partsChanged)) {
+      put([key], _parts[key]);
+    }
+    if (!_listEquals(_tags, r.tags)) put(const ['tags'], _tags);
+    for (final key in r.labels.keys) {
+      if (!_labels.containsKey(key)) clear.add(['labels', key]);
+    }
+    for (final entry in _labels.entries) {
+      if (r.labels[entry.key] != entry.value) {
+        put(['labels', entry.key], entry.value);
+      }
+    }
+    if (_notes.text != _initialText[_notes]) {
+      put(const ['notes'], _notes.text.trim().isEmpty ? null : _notes.text);
+    }
+    return EditChange(kind: r.kind, name: r.name, set: set, clear: clear);
   }
 
-  Map<String, Object?>? _ramPatch() {
-    final original = widget.resource.ram;
-    final size = double.tryParse(_ramSize.text.trim());
-    final mts = int.tryParse(_ramMts.text.trim());
-    final ram = <String, Object?>{};
-    if (size != null && size != original?.size) ram['size'] = size;
-    if (mts != null && mts != original?.mts) ram['mts'] = mts;
-    return ram.isEmpty ? null : ram;
-  }
+  /// A service's main address is usually repeated in its published endpoints,
+  /// so the matching endpoint follows an edit to the address.
+  void _updateEndpoints(Map<String, dynamic> set, List<List<String>> clear) {
+    final raw = findResource(
+      widget.store.document?.toJson() ?? const {},
+      widget.resource.name,
+    );
+    final network = raw?['network'];
+    final endpoints = raw?['endpoints'];
+    if (network is! Map<String, dynamic> || endpoints is! List) return;
+    if (set.isEmpty && clear.isEmpty) return;
 
-  void maybeNetwork(Map<String, Object?> network) {
-    final original = widget.resource.network;
-    final ip = _ip.text.trim();
-    final port = int.tryParse(_port.text.trim());
-    final protocol = _protocol.text.trim();
-    final url = _url.text.trim();
-    if (ip.isNotEmpty && ip != original?.ip) network['ip'] = ip;
-    if (port != null && port != original?.port) network['port'] = port;
-    if (protocol.isNotEmpty && protocol != original?.protocol) {
-      network['protocol'] = protocol;
-    }
-    if (url.isNotEmpty && url != original?.url) network['url'] = url;
+    final edited = {'network': copyJson(network)};
+    mergeJson(edited, copyJson(set));
+    EditChange(kind: '', name: '', clear: clear).clearIn(edited);
+    var found = false;
+    final next = [
+      for (final endpoint in endpoints.cast<Map<String, dynamic>>())
+        if (endpoint['ip'] == network['ip'] &&
+            endpoint['port'] == network['port'] &&
+            (found = true))
+          edited['network']
+        else
+          endpoint,
+    ];
+    if (found) set['endpoints'] = next;
   }
 
   static bool _listEquals(List<String> a, List<String> b) {
@@ -269,30 +326,26 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
 
   Future<void> _save() async {
     setState(() => _error = null);
-
-    final fields = _scalarFields();
-    final tagsChanged = !_listEquals(_tags, widget.resource.tags);
-    final labelsChanged = !_mapsEqual(_labels, widget.resource.labels);
-    final notesChanged = _notes.text != (widget.resource.notes ?? '');
-
-    if (fields.isEmpty && !tagsChanged && !labelsChanged && !notesChanged) {
+    if (!_hasUnsavedChanges) {
       Navigator.of(context).pop();
       return;
     }
 
     try {
-      await widget.store.applyPatch(
-        resourcePatch(
-          kind: widget.resource.kind,
-          name: widget.resource.name,
-          fields: fields,
-          tags: tagsChanged ? _tags : null,
-          labels: labelsChanged ? _labels : null,
-          notes: notesChanged ? _notes.text : null,
-        ),
-      );
+      final edit = _edit();
+      final moved = _partsChanged('ports')
+          ? movedConnections(
+              widget.store.document!,
+              widget.resource.name,
+              _portOrigins,
+              [for (final port in _parts['ports']!) port['count'] as int? ?? 0],
+            )
+          : (before: <InventoryChange>[], after: <InventoryChange>[]);
+      await widget.store.applyAll([...moved.before, edit, ...moved.after]);
       if (!mounted) return;
       Navigator.of(context).pop();
+    } on FormatException catch (e) {
+      setState(() => _error = e.message);
     } catch (e) {
       setState(() => _error = e.toString());
     }
@@ -350,6 +403,19 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
               ),
             ),
           ],
+          if (widget.resource.hasProcessors) ...[
+            _partsPanel('cpus', 'CPUs', 'CPU', _cpuFields, _describeCpu),
+            _partsPanel('gpus', 'GPUs', 'GPU', _gpuFields, _describeGpu),
+          ],
+          if (widget.resource.hasDrives)
+            _partsPanel(
+              'drives',
+              'Drives',
+              'drive',
+              _driveFields,
+              _describeDrive,
+            ),
+          if (widget.resource.isHardware) _portsPanel(),
           _tagsPanel(),
           _labelsPanel(),
           SurfacePanel(
@@ -374,11 +440,6 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
             label: 'Save',
             busy: widget.store.busy,
             onPressed: _save,
-          ),
-          const Text(
-            'Merge semantics: empty fields are left untouched on the server. '
-            'Deleting a resource or clearing all tags is done from the web UI.',
-            style: ScribeType.metadata,
           ),
         ],
       ),
@@ -500,19 +561,110 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            value: _runsOn.contains(candidate.name),
+            value: _runsOn.any((name) => sameName(name, candidate.name)),
             title: Text(candidate.name, style: ScribeType.body),
             onChanged: (checked) => setState(() {
-              if (checked == true) {
-                _runsOn = [candidate.name];
-              } else {
-                _runsOn = [];
-              }
+              _runsOn = [
+                for (final parent in _runsOn)
+                  if (!sameName(parent, candidate.name)) parent,
+                if (checked == true) candidate.name,
+              ];
             }),
           ),
       ],
     );
   }
+
+  static const _cpuFields = [
+    PartField('model', 'Model', PartFieldType.text),
+    PartField('cores', 'Cores', PartFieldType.integer),
+    PartField('threads', 'Threads', PartFieldType.integer),
+  ];
+  static const _gpuFields = [
+    PartField('model', 'Model', PartFieldType.text),
+    PartField('vram', 'VRAM (GB)', PartFieldType.integer),
+  ];
+  static const _driveFields = [
+    PartField(
+      'type',
+      'Type',
+      PartFieldType.choice,
+      options: [
+        'nvme',
+        'ssd',
+        'hdd',
+        'sas',
+        'sata',
+        'usb',
+        'sdcard',
+        'micro-sd',
+      ],
+      required: true,
+    ),
+    PartField('size', 'Size (GB)', PartFieldType.integer),
+  ];
+  static const _portFields = [
+    PartField(
+      'type',
+      'Type',
+      PartFieldType.choice,
+      options: [
+        'rj45', 'sfp', 'sfp+', 'sfp28', 'sfp56', 'qsfp+', 'qsfp28', //
+        'qsfp56', 'qsfp-dd', 'osfp', 'xfp', 'cx4', 'mgmt', 'usb',
+      ],
+      required: true,
+    ),
+    PartField('speed', 'Speed (Gbps)', PartFieldType.decimal),
+    PartField(
+      'count',
+      'Number of ports',
+      PartFieldType.integer,
+      required: true,
+    ),
+  ];
+
+  static String _orUnnamed(String text) => text.isEmpty ? 'No details' : text;
+  static String _describeCpu(Map<String, dynamic> part) =>
+      _orUnnamed(Cpu.fromJson(part).describe());
+  static String _describeGpu(Map<String, dynamic> part) =>
+      _orUnnamed(Gpu.fromJson(part).describe());
+  static String _describeDrive(Map<String, dynamic> part) =>
+      _orUnnamed(Drive.fromJson(part).describe());
+
+  Widget _partsPanel(
+    String key,
+    String title,
+    String partName,
+    List<PartField> fields,
+    String Function(Map<String, dynamic>) describe,
+  ) => PartsPanel(
+    title: title,
+    partName: partName,
+    fields: fields,
+    parts: _parts[key]!,
+    describe: describe,
+    onChanged: (parts) => setState(() => _parts[key] = parts),
+  );
+
+  Widget _portsPanel() => PartsPanel(
+    title: 'Ports',
+    partName: 'port group',
+    fields: _portFields,
+    parts: _parts['ports']!,
+    describe: (part) => PortGroup.fromJson(part).describe(),
+    onChanged: (ports) => setState(() {
+      final before = _parts['ports']!;
+      if (ports.length > before.length) {
+        _portOrigins = [..._portOrigins, null];
+      } else if (ports.length < before.length) {
+        final removed = Iterable<int>.generate(before.length).firstWhere(
+          (i) => i >= ports.length || !identical(before[i], ports[i]),
+        );
+        _portOrigins = List.of(_portOrigins)..removeAt(removed);
+      }
+      _parts['ports'] = ports;
+    }),
+  );
 
   Widget _tagsPanel() {
     return SurfacePanel(

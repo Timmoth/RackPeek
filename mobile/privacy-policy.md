@@ -1,6 +1,6 @@
-# RackPeek for iOS Privacy Policy
+# RackPeek Mobile Privacy Policy
 
-**Effective date: 22 October 2026**
+**Effective date: 28 December 2026**
 
 RackPeek is a mobile app for documenting infrastructure. This policy describes
 the app's current data handling on iOS and Android.
@@ -10,8 +10,11 @@ the app's current data handling on iOS and Android.
 Inventory data is stored on your device so you can view and edit it offline.
 When you connect to a RackPeek server, the app also stores the server address
 and API key in the device's secure storage. The app sends the key with requests
-to that address, downloads the server inventory, and can upload your local
-changes when you choose to sync.
+to that address, downloads the server inventory, and sends the changes you make,
+including deletions, back to it. Changes made in offline mode are only sent if
+you connect to a server and choose to upload them. If you export the inventory,
+the file goes only where you choose to save or send it. Links you tap open in
+your browser, outside the app.
 
 The app publisher does not receive your connection information or inventory
 through an app-operated service. Your RackPeek server may keep its own logs and
@@ -32,7 +35,7 @@ data-handling features are added.
 
 ## Your choices
 
-You can disconnect from the server in the app. Disconnecting removes the saved
+Choose Use offline mode in the app's settings to disconnect. This removes the saved
 server address and API key from this device. It does not delete the local
 inventory or data from your RackPeek server. Manage server data with the
 server's own tools.

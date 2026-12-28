@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
 import '../models/inventory.dart';
+import '../models/inventory_change.dart';
+import 'inventory_yaml.dart';
 
 List<String> serverUrlCandidates(String address) {
   final input = address.trim();
@@ -50,13 +53,17 @@ class ApiException implements Exception {
   final String message;
   final int statusCode;
 
+  /// The server understood the request and refused it, so sending the same
+  /// thing again will not help.
+  bool get isRejection => const {400, 404, 409, 422}.contains(statusCode);
+
   @override
   String toString() => message;
 }
 
-/// Talks to a RackPeek server's REST API. Reads are the GET endpoints;
-/// writes go through `POST /api/inventory` in Merge mode, which never
-/// removes anything — partial updates send only the changed fields.
+/// Talks to a RackPeek server. Reads and field edits use the inventory REST
+/// API. Deleting, renaming and connecting go through the server's `/mcp`
+/// endpoint, the only place it offers them; it takes the same API key.
 class RackPeekApi {
   RackPeekApi({
     required this.baseUrl,
@@ -75,7 +82,13 @@ class RackPeekApi {
 
   Future<InventoryDocument> getDocument() async {
     final json = await _getJson('/api/inventory');
-    return InventoryDocument.fromJson(json);
+    try {
+      return InventoryDocument.fromJson(json);
+    } on TypeError {
+      throw ApiException(
+        'The server sent an inventory the app could not read.',
+      );
+    }
   }
 
   Future<ApiStatus> getStatus() async {
@@ -120,25 +133,143 @@ class RackPeekApi {
         .cast<Map<String, dynamic>>();
   }
 
-  Future<Map<String, dynamic>> upsert(
-    Map<String, dynamic> document, {
-    bool dryRun = false,
-  }) async {
-    final body = jsonEncode({
-      'json': document,
-      'mode': 'Merge',
-      'dryRun': dryRun,
-    });
+  Future<void> upsert(Map<String, dynamic> document) =>
+      _import({'json': document, 'mode': 'Merge'});
 
+  Future<void> _import(Map<String, dynamic> body) async {
     final response = await _send(
       () => _client.post(
         _uri('/api/inventory'),
         headers: {..._headers, 'Content-Type': 'application/json'},
-        body: body,
+        body: jsonEncode({...body, 'dryRun': false}),
       ),
     );
+    _decode(response);
+  }
 
-    return _decode(response);
+  Future<void> send(InventoryChange change) async {
+    switch (change) {
+      case EditChange():
+        await _sendEdit(change);
+      case DeleteChange():
+        try {
+          await _callTool('delete_resource', {'name': change.name});
+        } on ApiException catch (e) {
+          if (!e.isRejection || await _exists(change.name)) rethrow;
+        }
+      case RenameChange():
+        try {
+          await _callTool('rename_resource', {
+            'name': change.name,
+            'newName': change.newName,
+          });
+        } on ApiException catch (e) {
+          if (!e.isRejection ||
+              await _exists(change.name) ||
+              !await _exists(change.newName)) {
+            rethrow;
+          }
+        }
+      case ConnectChange(:final connection):
+        await _callTool('add_connection', {
+          'resourceA': connection.a.resource,
+          'portGroupA': connection.a.portGroup,
+          'portIndexA': connection.a.portIndex,
+          'resourceB': connection.b.resource,
+          'portGroupB': connection.b.portGroup,
+          'portIndexB': connection.b.portIndex,
+          if (connection.label != null) 'label': connection.label,
+          if (connection.notes != null) 'notes': connection.notes,
+        });
+      case DisconnectChange(:final connection):
+        await _callTool('remove_connection', {
+          'resource': connection.a.resource,
+          'portGroup': connection.a.portGroup,
+          'portIndex': connection.a.portIndex,
+        });
+    }
+  }
+
+  Future<bool> _exists(String name) async =>
+      (await getDocument()).byName(name) != null;
+
+  /// Merging cannot empty a field, so an edit that clears something swaps in
+  /// the server's latest copy of that one resource with the edit applied.
+  ///
+  /// The swap is sent as YAML: servers up to at least 2.4.0 drop every stored
+  /// connection when a JSON replacement leaves the connections out.
+  Future<void> _sendEdit(EditChange change) async {
+    if (change.clear.isNotEmpty) {
+      final latest = await getDocument();
+      if (latest.byName(change.name) != null) {
+        final edited = latest.withChanges([change]).toJson();
+        final replacement = InventoryDocument.fromJson({
+          'version': latest.version,
+          'resources': [findResource(edited, change.name)],
+        });
+        return _import({
+          'yaml': inventoryToYaml(replacement),
+          'mode': 'Replace',
+        });
+      }
+    }
+    await upsert({
+      'version': InventoryDocument.currentVersion,
+      'resources': [change.patch],
+    });
+  }
+
+  Future<void> _callTool(String name, Map<String, dynamic> arguments) async {
+    final response = await _send(
+      () => _client.post(
+        _uri('/mcp'),
+        headers: {
+          ..._headers,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json, text/event-stream',
+        },
+        body: jsonEncode({
+          'jsonrpc': '2.0',
+          'id': 1,
+          'method': 'tools/call',
+          'params': {'name': name, 'arguments': arguments},
+        }),
+      ),
+    );
+    if (response.statusCode == 404 || response.statusCode == 405) {
+      throw ApiException(
+        'This server is too old for this change. Update RackPeek to 2.3.0 or later.',
+        statusCode: 404,
+      );
+    }
+    if (response.statusCode != 200) _decode(response);
+
+    final Map<String, dynamic> message;
+    try {
+      final text = utf8.decode(response.bodyBytes);
+      final data = const LineSplitter()
+          .convert(text)
+          .where((line) => line.startsWith('data:'))
+          .map((line) => line.substring(5));
+      message =
+          jsonDecode(data.isEmpty ? text : data.last) as Map<String, dynamic>;
+    } on FormatException {
+      throw ApiException('The server sent a reply the app could not read.');
+    }
+    final result = message['result'] as Map<String, dynamic>?;
+    if (result != null && result['isError'] != true) return;
+
+    final content = result?['content'] as List<dynamic>? ?? const [];
+    final detail = content.isNotEmpty
+        ? content.first['text']?.toString()
+        : (message['error'] as Map<String, dynamic>?)?['message']?.toString();
+    throw ApiException(
+      (detail ?? 'The server refused this change.').replaceFirst(
+        RegExp(r"^An error occurred invoking '\w+': "),
+        '',
+      ),
+      statusCode: 422,
+    );
   }
 
   Future<Map<String, dynamic>> _getJson(
@@ -153,7 +284,9 @@ class RackPeekApi {
 
   Future<http.Response> _send(Future<http.Response> Function() send) async {
     try {
-      return await send();
+      return await send().timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw ApiException('The server did not respond in time.');
     } on Exception catch (e) {
       throw ApiException('Cannot reach the server: $e');
     }
