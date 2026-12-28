@@ -77,7 +77,7 @@ class _ConnectPortsScreenState extends State<ConnectPortsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: ScribeColors.canvas,
+        backgroundColor: context.colors.canvas,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: const Text('Add connection'),

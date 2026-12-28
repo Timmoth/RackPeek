@@ -9,17 +9,20 @@ class PrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: ScribeColors.canvas,
+        backgroundColor: context.colors.canvas,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: const Text('Privacy policy'),
       ),
       body: ScribeSheet(
-        children: const [
-          Text('Effective date: 28 December 2026', style: ScribeType.metadata),
+        children: [
+          Text(
+            'Effective date: 28 December 2026',
+            style: context.type.metadata,
+          ),
           Text(
             'RackPeek works with an inventory stored on this device, or with a RackPeek server that you choose and operate.',
-            style: ScribeType.body,
+            style: context.type.body,
           ),
           _PolicySection(
             title: 'Information the app uses',
@@ -69,9 +72,9 @@ class _PolicySection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: ScribeType.sectionLabel),
+          Text(title, style: context.type.sectionLabel),
           const SizedBox(height: ScribeSpacing.relatedGap),
-          Text(body, style: ScribeType.body),
+          Text(body, style: context.type.body),
         ],
       ),
     );

@@ -33,20 +33,21 @@ class TreeTab extends StatelessWidget {
     final document = store.document;
     if (document == null) return const ScribeSpinner();
 
-    final roots = document.resources
-        .where((r) => r.isHardware || (r.runsOn.isEmpty))
-        .toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
+    final roots =
+        document.resources
+            .where((r) => r.isHardware || (r.runsOn.isEmpty))
+            .toList()
+          ..sort((a, b) => a.name.compareTo(b.name));
 
     if (roots.isEmpty) {
-      return const ScribeSheet(
+      return ScribeSheet(
         children: [
-          Text('Containment', style: ScribeType.hero),
+          Text('Containment', style: context.type.hero),
           SurfacePanel(
             child: Text(
               'No resources yet. Add one from the Resources tab to see how '
               'your infrastructure fits together.',
-              style: ScribeType.body,
+              style: context.type.body,
             ),
           ),
         ],
@@ -57,17 +58,21 @@ class TreeTab extends StatelessWidget {
       onRefresh: store.refresh,
       child: ScribeSheet(
         children: [
-          const Text('Containment', style: ScribeType.hero),
+          Text('Containment', style: context.type.hero),
           ScribeAction(
             label: 'View diagram',
             secondary: true,
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => DiagramScreen(store: store, files: files),
-            )),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => DiagramScreen(store: store, files: files),
+              ),
+            ),
           ),
           SurfacePanel(
             padding: const EdgeInsets.symmetric(
-                vertical: 8, horizontal: ScribeSpacing.panelPadding),
+              vertical: 8,
+              horizontal: ScribeSpacing.panelPadding,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -103,28 +108,29 @@ class _Branch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nextAncestors = {...ancestors, resource.name.toLowerCase()};
-    final children = (store.document?.dependantsOf(resource.name) ?? [])
-        .where((c) => !nextAncestors.contains(c.name.toLowerCase()))
-        .toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
+    final children =
+        (store.document?.dependantsOf(resource.name) ?? [])
+            .where((c) => !nextAncestors.contains(c.name.toLowerCase()))
+            .toList()
+          ..sort((a, b) => a.name.compareTo(b.name));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         InkWell(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) =>
-                ResourceDetailScreen(store: store, name: resource.name),
-          )),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) =>
+                  ResourceDetailScreen(store: store, name: resource.name),
+            ),
+          ),
           child: Padding(
             padding: EdgeInsets.only(left: depth * 16.0, top: 8, bottom: 8),
             child: Row(
               children: [
                 CategoryMark(icon: resource.glyph),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: Text(resource.name, style: ScribeType.title),
-                ),
+                Expanded(child: Text(resource.name, style: context.type.title)),
               ],
             ),
           ),

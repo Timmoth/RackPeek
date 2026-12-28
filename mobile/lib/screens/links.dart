@@ -40,8 +40,8 @@ class AddressRow extends StatelessWidget {
     final url = address.url;
     final detail = address.detail;
     final color = url == null
-        ? ScribeColors.primaryText
-        : ScribeColors.accentText;
+        ? context.colors.primaryText
+        : context.colors.accentText;
     return Row(
       children: [
         Expanded(
@@ -61,7 +61,7 @@ class AddressRow extends StatelessWidget {
                         detail == null
                             ? address.text
                             : '${address.text} ($detail)',
-                        style: ScribeType.body.copyWith(color: color),
+                        style: context.type.body.copyWith(color: color),
                       ),
                     ),
                     if (url != null) ...[
@@ -77,7 +77,7 @@ class AddressRow extends StatelessWidget {
         IconButton(
           tooltip: 'Copy ${address.text}',
           icon: const Icon(Icons.copy, size: 20),
-          color: ScribeColors.tertiaryText,
+          color: context.colors.tertiaryText,
           onPressed: () => copyText(context, address.text),
         ),
       ],
@@ -103,30 +103,30 @@ class NotesView extends StatelessWidget {
         },
         imageBuilder: (_, _, alt) => Text(
           alt?.isNotEmpty == true ? '[$alt]' : '[Picture]',
-          style: ScribeType.metadata,
+          style: context.type.metadata,
         ),
         styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-          p: ScribeType.body,
-          checkbox: ScribeType.body.copyWith(color: ScribeColors.accent),
-          a: ScribeType.body.copyWith(
-            color: ScribeColors.accentText,
+          p: context.type.body,
+          checkbox: context.type.body.copyWith(color: context.colors.accent),
+          a: context.type.body.copyWith(
+            color: context.colors.accentText,
             decoration: TextDecoration.underline,
           ),
-          h1: ScribeType.wordmark,
-          h2: ScribeType.title.copyWith(fontSize: 19),
-          h3: ScribeType.title,
-          code: ScribeType.body.copyWith(
+          h1: context.type.wordmark,
+          h2: context.type.title.copyWith(fontSize: 19),
+          h3: context.type.title,
+          code: context.type.body.copyWith(
             fontFamily: 'monospace',
             fontFamilyFallback: const ['Menlo'],
             fontSize: 14,
-            backgroundColor: ScribeColors.canvas,
+            backgroundColor: context.colors.canvas,
           ),
           codeblockDecoration: BoxDecoration(
-            color: ScribeColors.canvas,
+            color: context.colors.canvas,
             borderRadius: BorderRadius.circular(8),
           ),
           blockquoteDecoration: BoxDecoration(
-            color: ScribeColors.canvas,
+            color: context.colors.canvas,
             borderRadius: BorderRadius.circular(8),
           ),
         ),

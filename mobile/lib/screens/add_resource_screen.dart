@@ -89,7 +89,7 @@ class _AddResourceScreenState extends State<AddResourceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: ScribeColors.canvas,
+        backgroundColor: context.colors.canvas,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: const Text('Add resource'),
@@ -117,13 +117,13 @@ class _AddResourceScreenState extends State<AddResourceScreen> {
                               icon: Resource(kind: kind, name: '').glyph,
                               tint: _kind == kind
                                   ? Colors.white
-                                  : ScribeColors.accent,
+                                  : context.colors.accent,
                               soft: _kind == kind
-                                  ? ScribeColors.accent
-                                  : ScribeColors.accentSoft,
+                                  ? context.colors.accent
+                                  : context.colors.accentSoft,
                             ),
                             const SizedBox(height: 4),
-                            Text(kind, style: ScribeType.metadata),
+                            Text(kind, style: context.type.metadata),
                           ],
                         ),
                       ),
@@ -154,7 +154,7 @@ class _AddResourceScreenState extends State<AddResourceScreen> {
                       _kind == 'Service'
                           ? 'Add a system first, then add the services it runs.'
                           : 'Add the hardware it runs on first, such as a server.',
-                      style: ScribeType.metadata,
+                      style: context.type.metadata,
                     )
                   else
                     DropdownButtonFormField<String>(

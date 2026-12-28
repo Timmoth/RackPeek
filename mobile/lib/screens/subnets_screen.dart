@@ -47,7 +47,7 @@ class _SubnetsScreenState extends State<SubnetsScreen> {
                         ? 'Add an IP address to a system or service to see it '
                               'here.'
                         : 'Nothing matches.',
-                    style: ScribeType.body,
+                    style: context.type.body,
                   ),
                 ),
               for (final subnet in subnets) _panel(context, subnet),
@@ -64,28 +64,28 @@ class _SubnetsScreenState extends State<SubnetsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(subnet.name, style: ScribeType.title),
+          Text(subnet.name, style: context.type.title),
           if (nextFree != null)
             Row(
               children: [
                 Expanded(
                   child: Text(
                     'Next address not in RackPeek: $nextFree',
-                    style: ScribeType.metadata,
+                    style: context.type.metadata,
                   ),
                 ),
                 IconButton(
                   tooltip: 'Copy $nextFree',
                   icon: const Icon(Icons.copy, size: 20),
-                  color: ScribeColors.tertiaryText,
+                  color: context.colors.tertiaryText,
                   onPressed: () => copyText(context, nextFree),
                 ),
               ],
             ),
           for (final MapEntry(key: ip, value: resources)
               in subnet.addresses.entries) ...[
-            const Divider(color: ScribeColors.separator),
-            Text(ip, style: ScribeType.body),
+            Divider(color: context.colors.separator),
+            Text(ip, style: context.type.body),
             for (final resource in resources) _resource(context, resource),
           ],
         ],
@@ -108,13 +108,13 @@ class _SubnetsScreenState extends State<SubnetsScreen> {
           constraints: const BoxConstraints(minHeight: ScribeSpacing.minTarget),
           child: Row(
             children: [
-              Icon(resource.glyph, size: 18, color: ScribeColors.accent),
+              Icon(resource.glyph, size: 18, color: context.colors.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   port == null ? resource.name : '${resource.name} :$port',
-                  style: ScribeType.body.copyWith(
-                    color: ScribeColors.accentText,
+                  style: context.type.body.copyWith(
+                    color: context.colors.accentText,
                   ),
                 ),
               ),

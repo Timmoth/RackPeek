@@ -365,7 +365,7 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: ScribeColors.canvas,
+        backgroundColor: context.colors.canvas,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Column(
@@ -383,7 +383,7 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
                 'Not saved',
                 style: Theme.of(
                   context,
-                ).textTheme.labelSmall?.copyWith(color: ScribeColors.danger),
+                ).textTheme.labelSmall?.copyWith(color: context.colors.danger),
               ),
             ],
           ],
@@ -562,7 +562,7 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             value: _runsOn.any((name) => sameName(name, candidate.name)),
-            title: Text(candidate.name, style: ScribeType.body),
+            title: Text(candidate.name, style: context.type.body),
             onChanged: (checked) => setState(() {
               _runsOn = [
                 for (final parent in _runsOn)
@@ -699,7 +699,7 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
                 tooltip: 'Add tag',
                 onPressed: _addTag,
                 icon: const Icon(Icons.add_circle),
-                color: ScribeColors.accent,
+                color: context.colors.accent,
               ),
             ],
           ),
@@ -730,13 +730,13 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
                 Expanded(
                   child: Text(
                     '${entry.key}: ${entry.value}',
-                    style: ScribeType.body,
+                    style: context.type.body,
                   ),
                 ),
                 IconButton(
                   tooltip: 'Remove label ${entry.key}',
                   icon: const Icon(Icons.close),
-                  color: ScribeColors.tertiaryText,
+                  color: context.colors.tertiaryText,
                   onPressed: () => setState(() => _labels.remove(entry.key)),
                 ),
               ],
@@ -771,7 +771,7 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
         IconButton(
           tooltip: 'Add label',
           icon: const Icon(Icons.add_circle),
-          color: ScribeColors.accent,
+          color: context.colors.accent,
           onPressed: () {
             final key = _newLabelKey.text.trim();
             final value = _newLabelValue.text.trim();
@@ -802,10 +802,9 @@ class _EditResourceScreenState extends State<EditResourceScreen> {
   Widget _triSwitch(String label, bool? value, ValueChanged<bool?> onChanged) {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(label, style: ScribeType.body),
+      title: Text(label, style: context.type.body),
       value: value ?? false,
       onChanged: onChanged,
-      activeThumbColor: ScribeColors.accent,
     );
   }
 }

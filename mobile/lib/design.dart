@@ -1,22 +1,77 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-/// Semantic color tokens from DESIGN.md (light appearance).
+/// Semantic color tokens from DESIGN.md. Read them through `context.colors`.
 class ScribeColors {
-  static const Color canvas = Color(0xFFF2F2F7);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color primaryText = Color(0xFF1C1C1E);
-  static const Color secondaryText = Color(0xFF63636B);
-  static const Color tertiaryText = Color(0xFF74747C);
-  static const Color accent = Color(0xFF0066D6);
-  static const Color accentText = Color(0xFF005BC4);
-  static const Color accentSoft = Color(0xFFE8F1FF);
-  static const Color separator = Color(0xFFE5E5EA);
-  static const Color strongSeparator = Color(0xFFC7C7CC);
-  static const Color success = Color(0xFF248A3D);
-  static const Color danger = Color(0xFFC9342D);
-  static const Color warningSurface = Color(0xFFFFEBE9);
-  static const Color infoSurface = Color(0xFFE8F1FF);
+  const ScribeColors._({
+    required this.canvas,
+    required this.surface,
+    required this.primaryText,
+    required this.secondaryText,
+    required this.tertiaryText,
+    required this.accent,
+    required this.accentText,
+    required this.accentSoft,
+    required this.separator,
+    required this.strongSeparator,
+    required this.success,
+    required this.danger,
+    required this.dangerFill,
+    required this.warningSurface,
+    required this.infoSurface,
+  });
+
+  static const light = ScribeColors._(
+    canvas: Color(0xFFF2F2F7),
+    surface: Color(0xFFFFFFFF),
+    primaryText: Color(0xFF1C1C1E),
+    secondaryText: Color(0xFF63636B),
+    tertiaryText: Color(0xFF74747C),
+    accent: Color(0xFF0066D6),
+    accentText: Color(0xFF005BC4),
+    accentSoft: Color(0xFFE8F1FF),
+    separator: Color(0xFFE5E5EA),
+    strongSeparator: Color(0xFFC7C7CC),
+    success: Color(0xFF248A3D),
+    danger: Color(0xFFC9342D),
+    dangerFill: Color(0xFFC9342D),
+    warningSurface: Color(0xFFFFEBE9),
+    infoSurface: Color(0xFFE8F1FF),
+  );
+
+  static const dark = ScribeColors._(
+    canvas: Color(0xFF000000),
+    surface: Color(0xFF1C1C1E),
+    primaryText: Color(0xFFF2F2F7),
+    secondaryText: Color(0xFFAEAEB2),
+    tertiaryText: Color(0xFF98989F),
+    accent: Color(0xFF1473E6),
+    accentText: Color(0xFF7DB7FF),
+    accentSoft: Color(0xFF12294A),
+    separator: Color(0xFF38383A),
+    strongSeparator: Color(0xFF636366),
+    success: Color(0xFF30D158),
+    danger: Color(0xFFFF7A73),
+    dangerFill: Color(0xFFC9342D),
+    warningSurface: Color(0xFF3D1A18),
+    infoSurface: Color(0xFF12294A),
+  );
+
+  final Color canvas;
+  final Color surface;
+  final Color primaryText;
+  final Color secondaryText;
+  final Color tertiaryText;
+  final Color accent;
+  final Color accentText;
+  final Color accentSoft;
+  final Color separator;
+  final Color strongSeparator;
+  final Color success;
+  final Color danger;
+  final Color dangerFill;
+  final Color warningSurface;
+  final Color infoSurface;
 }
 
 /// Layout constants from DESIGN.md.
@@ -32,72 +87,106 @@ class ScribeSpacing {
 
 /// Type scale from DESIGN.md. Platform sans-serif; never clamp text scale.
 class ScribeType {
-  static const TextStyle hero = TextStyle(
-      fontSize: 34, fontWeight: FontWeight.bold, color: ScribeColors.primaryText);
-  static const TextStyle section = TextStyle(
-      fontSize: 28,
-      fontWeight: FontWeight.w600,
-      color: ScribeColors.primaryText);
-  static const TextStyle wordmark = TextStyle(
-      fontSize: 22, fontWeight: FontWeight.bold, color: ScribeColors.primaryText);
-  static const TextStyle title = TextStyle(
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-      color: ScribeColors.primaryText);
-  static const TextStyle body =
-      TextStyle(fontSize: 16, color: ScribeColors.primaryText);
-  static const TextStyle metadata =
-      TextStyle(fontSize: 13, color: ScribeColors.secondaryText);
-  static const TextStyle sectionLabel = TextStyle(
-      fontSize: 12, color: ScribeColors.tertiaryText, height: 1.1);
+  const ScribeType(this._colors);
+
+  final ScribeColors _colors;
+
+  TextStyle get hero => TextStyle(
+    fontSize: 34,
+    fontWeight: FontWeight.bold,
+    color: _colors.primaryText,
+  );
+  TextStyle get section => TextStyle(
+    fontSize: 28,
+    fontWeight: FontWeight.w600,
+    color: _colors.primaryText,
+  );
+  TextStyle get wordmark => TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.bold,
+    color: _colors.primaryText,
+  );
+  TextStyle get title => TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    color: _colors.primaryText,
+  );
+  TextStyle get body => TextStyle(fontSize: 16, color: _colors.primaryText);
+  TextStyle get metadata =>
+      TextStyle(fontSize: 13, color: _colors.secondaryText);
+  TextStyle get sectionLabel =>
+      TextStyle(fontSize: 12, color: _colors.tertiaryText, height: 1.1);
 }
 
-ThemeData scribeTheme() {
-  final base = ThemeData(
-    brightness: Brightness.light,
-    useMaterial3: true,
-  );
+extension ScribeContext on BuildContext {
+  ScribeColors get colors => Theme.of(this).brightness == Brightness.dark
+      ? ScribeColors.dark
+      : ScribeColors.light;
+
+  ScribeType get type => ScribeType(colors);
+}
+
+ThemeData scribeTheme([Brightness brightness = Brightness.light]) {
+  final isDark = brightness == Brightness.dark;
+  final colors = isDark ? ScribeColors.dark : ScribeColors.light;
+  final base = ThemeData(brightness: brightness, useMaterial3: true);
   return base.copyWith(
-    scaffoldBackgroundColor: ScribeColors.canvas,
-    colorScheme: const ColorScheme.light(
-      primary: ScribeColors.accent,
-      secondary: ScribeColors.accent,
-      surface: ScribeColors.surface,
-      error: ScribeColors.danger,
+    scaffoldBackgroundColor: colors.canvas,
+    colorScheme: ColorScheme(
+      brightness: brightness,
+      primary: isDark ? colors.accentText : colors.accent,
+      onPrimary: isDark ? colors.canvas : Colors.white,
+      secondary: isDark ? colors.accentText : colors.accent,
+      onSecondary: isDark ? colors.canvas : Colors.white,
+      secondaryContainer: colors.accentSoft,
+      onSecondaryContainer: colors.primaryText,
+      surface: colors.surface,
+      onSurface: colors.primaryText,
+      onSurfaceVariant: colors.secondaryText,
+      outline: colors.strongSeparator,
+      outlineVariant: colors.separator,
+      error: colors.danger,
+      onError: isDark ? colors.canvas : Colors.white,
     ),
     textTheme: base.textTheme.apply(
-      bodyColor: ScribeColors.primaryText,
-      displayColor: ScribeColors.primaryText,
+      bodyColor: colors.primaryText,
+      displayColor: colors.primaryText,
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: colors.canvas,
+      foregroundColor: colors.primaryText,
+      elevation: 0,
+      scrolledUnderElevation: 0,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: ScribeColors.surface,
+      fillColor: colors.surface,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(ScribeSpacing.controlRadius),
-        borderSide: const BorderSide(color: ScribeColors.strongSeparator),
+        borderSide: BorderSide(color: colors.strongSeparator),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(ScribeSpacing.controlRadius),
-        borderSide: const BorderSide(color: ScribeColors.strongSeparator),
+        borderSide: BorderSide(color: colors.strongSeparator),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(ScribeSpacing.controlRadius),
-        borderSide: const BorderSide(color: ScribeColors.accent, width: 2),
+        borderSide: BorderSide(color: colors.accent, width: 2),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(
+    snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: ScribeColors.primaryText,
-      contentTextStyle: TextStyle(color: Colors.white),
+      backgroundColor: colors.primaryText,
+      contentTextStyle: TextStyle(color: colors.surface),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: ScribeColors.surface,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(ScribeSpacing.panelRadius),
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: ScribeColors.canvas,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: isDark ? colors.surface : colors.canvas,
     ),
   );
 }
@@ -118,7 +207,7 @@ class SurfacePanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: ScribeColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(ScribeSpacing.panelRadius),
       ),
       clipBehavior: Clip.antiAlias,
@@ -148,12 +237,15 @@ class ScribeAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color fill = danger
-        ? ScribeColors.danger
+        ? context.colors.dangerFill
         : secondary
-            ? ScribeColors.accentSoft
-            : ScribeColors.accent;
-    final Color foreground =
-        danger ? Colors.white : secondary ? ScribeColors.accentText : Colors.white;
+        ? context.colors.accentSoft
+        : context.colors.accent;
+    final Color foreground = danger
+        ? Colors.white
+        : secondary
+        ? context.colors.accentText
+        : Colors.white;
 
     return SizedBox(
       height: ScribeSpacing.minTarget,
@@ -173,8 +265,14 @@ class ScribeAction extends StatelessWidget {
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: foreground))
-            : Text(label, style: ScribeType.title.copyWith(color: foreground)),
+                  strokeWidth: 2,
+                  color: foreground,
+                ),
+              )
+            : Text(
+                label,
+                style: context.type.title.copyWith(color: foreground),
+              ),
       ),
     );
   }
@@ -205,11 +303,12 @@ class FilterPill extends StatelessWidget {
           height: ScribeSpacing.minTarget - 4,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: selected ? ScribeColors.accent : ScribeColors.surface,
-            borderRadius:
-                BorderRadius.circular(ScribeSpacing.minTarget / 2),
+            color: selected ? context.colors.accent : context.colors.surface,
+            borderRadius: BorderRadius.circular(ScribeSpacing.minTarget / 2),
             border: Border.all(
-              color: selected ? ScribeColors.accent : ScribeColors.strongSeparator,
+              color: selected
+                  ? context.colors.accent
+                  : context.colors.strongSeparator,
             ),
           ),
           child: Center(
@@ -219,7 +318,7 @@ class FilterPill extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : ScribeColors.primaryText,
+                color: selected ? Colors.white : context.colors.primaryText,
               ),
             ),
           ),
@@ -240,10 +339,10 @@ class NoteFact extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: ScribeColors.canvas,
+        color: context.colors.canvas,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(text, style: ScribeType.metadata),
+      child: Text(text, style: context.type.metadata),
     );
   }
 }
@@ -267,21 +366,23 @@ class InlineNotice extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(ScribeSpacing.panelPadding),
       decoration: BoxDecoration(
-        color: isError ? ScribeColors.warningSurface : ScribeColors.infoSurface,
+        color: isError
+            ? context.colors.warningSurface
+            : context.colors.infoSurface,
         borderRadius: BorderRadius.circular(ScribeSpacing.controlRadius),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            isError ? CupertinoIcons.exclamationmark_triangle : CupertinoIcons.info,
+            isError
+                ? CupertinoIcons.exclamationmark_triangle
+                : CupertinoIcons.info,
             size: 20,
-            color: isError ? ScribeColors.danger : ScribeColors.accentText,
+            color: isError ? context.colors.danger : context.colors.accentText,
           ),
           const SizedBox(width: 10),
-          Expanded(
-            child: Text(message, style: ScribeType.body),
-          ),
+          Expanded(child: Text(message, style: context.type.body)),
           if (onRetry != null)
             TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
@@ -292,16 +393,11 @@ class InlineNotice extends StatelessWidget {
 
 /// A familiar glyph in a tinted 40-point tile.
 class CategoryMark extends StatelessWidget {
-  const CategoryMark({
-    super.key,
-    required this.icon,
-    this.tint = ScribeColors.accent,
-    this.soft = ScribeColors.accentSoft,
-  });
+  const CategoryMark({super.key, required this.icon, this.tint, this.soft});
 
   final IconData icon;
-  final Color tint;
-  final Color soft;
+  final Color? tint;
+  final Color? soft;
 
   @override
   Widget build(BuildContext context) {
@@ -309,22 +405,18 @@ class CategoryMark extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: soft,
+        color: soft ?? context.colors.accentSoft,
         borderRadius: BorderRadius.circular(10),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, size: 20, color: tint),
+      child: Icon(icon, size: 20, color: tint ?? context.colors.accent),
     );
   }
 }
 
 /// Readable sentence-case status with a dot.
 class StatusTag extends StatelessWidget {
-  const StatusTag({
-    super.key,
-    required this.label,
-    required this.color,
-  });
+  const StatusTag({super.key, required this.label, required this.color});
 
   final String label;
   final Color color;
@@ -340,7 +432,7 @@ class StatusTag extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(label, style: ScribeType.metadata),
+        Text(label, style: context.type.metadata),
       ],
     );
   }
@@ -354,8 +446,10 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text.toUpperCase(),
-        style: ScribeType.sectionLabel.copyWith(letterSpacing: 0.5));
+    return Text(
+      text.toUpperCase(),
+      style: context.type.sectionLabel.copyWith(letterSpacing: 0.5),
+    );
   }
 }
 
@@ -365,7 +459,7 @@ class Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text('RackPeek', style: ScribeType.wordmark);
+    return Text('RackPeek', style: context.type.wordmark);
   }
 }
 
@@ -418,7 +512,9 @@ class ScribeSheet extends StatelessWidget {
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding, vertical: 8),
+          horizontal: horizontalPadding,
+          vertical: 8,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: _spaced(children, sectionGap),

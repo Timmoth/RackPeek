@@ -101,27 +101,58 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   children: [
                     Text(
                       widget.baseUrl == null ? 'Offline mode' : 'Server',
-                      style: ScribeType.sectionLabel,
+                      style: sheetContext.type.sectionLabel,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       widget.baseUrl ?? 'Inventory stored on this device',
-                      style: ScribeType.body,
+                      style: sheetContext.type.body,
                     ),
                     if (widget.baseUrl != null && !_store.isOnline) ...[
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Server unavailable. Edits will be saved here and synced when it returns.',
-                        style: ScribeType.metadata,
+                        style: sheetContext.type.metadata,
                       ),
                     ],
                     if (widget.baseUrl != null && _store.hasPendingChanges) ...[
                       const SizedBox(height: 6),
                       Text(
                         '${counted(_store.pendingChangeCount, 'local change')} waiting to sync',
-                        style: ScribeType.metadata,
+                        style: sheetContext.type.metadata,
                       ),
                     ],
+                    const SizedBox(height: ScribeSpacing.majorSectionGap),
+                    Text('Appearance', style: sheetContext.type.sectionLabel),
+                    const SizedBox(height: ScribeSpacing.relatedGap),
+                    ValueListenableBuilder(
+                      valueListenable: widget.settings.appearance,
+                      builder: (_, mode, _) => SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
+                        style: const ButtonStyle(
+                          minimumSize: WidgetStatePropertyAll(
+                            Size(0, ScribeSpacing.minTarget),
+                          ),
+                        ),
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            label: Text('System'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            label: Text('Light'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            label: Text('Dark'),
+                          ),
+                        ],
+                        selected: {mode},
+                        onSelectionChanged: (choice) =>
+                            widget.settings.setAppearance(choice.single),
+                      ),
+                    ),
                     const SizedBox(height: ScribeSpacing.majorSectionGap),
                     ScribeAction(
                       label: 'Privacy policy',
@@ -231,7 +262,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       builder: (context, _) {
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: ScribeColors.canvas,
+            backgroundColor: context.colors.canvas,
             elevation: 0,
             scrolledUnderElevation: 0,
             title: const Wordmark(),
@@ -263,8 +294,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ],
           ),
           bottomNavigationBar: NavigationBar(
-            backgroundColor: ScribeColors.surface,
-            indicatorColor: ScribeColors.accentSoft,
+            backgroundColor: context.colors.surface,
+            indicatorColor: context.colors.accentSoft,
             selectedIndex: _index,
             onDestinationSelected: (i) => setState(() => _index = i),
             destinations: const [
@@ -316,7 +347,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
     final canOpen = widget.baseUrl != null && waiting > 0;
     return Material(
-      color: ScribeColors.surface,
+      color: context.colors.surface,
       child: InkWell(
         onTap: canOpen ? _openPendingChanges : null,
         child: Padding(
@@ -326,7 +357,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           ),
           child: Row(
             children: [
-              Expanded(child: Text(message, style: ScribeType.metadata)),
+              Expanded(child: Text(message, style: context.type.metadata)),
               if (canOpen) const Icon(Icons.chevron_right, size: 18),
             ],
           ),

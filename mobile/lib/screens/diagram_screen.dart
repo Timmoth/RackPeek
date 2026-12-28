@@ -109,7 +109,7 @@ class _DiagramScreenState extends State<DiagramScreen> {
                                       'here with its services.'
                                 : 'Add hardware to see it here with its '
                                       'connections.',
-                            style: ScribeType.body,
+                            style: context.type.body,
                           ),
                         )
                       : widget.viewBuilder(

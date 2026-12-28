@@ -185,7 +185,8 @@ class _ResourcesTabState extends State<ResourcesTab> {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-resource',
-        backgroundColor: ScribeColors.accent,
+        backgroundColor: context.colors.accent,
+        foregroundColor: Colors.white,
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => AddResourceScreen(store: widget.store),
@@ -315,7 +316,7 @@ class _ResourcesTabState extends State<ResourcesTab> {
           _hasFilters
               ? 'Nothing matches.'
               : 'No resources yet. Tap Add to create your first one.',
-          style: ScribeType.metadata,
+          style: context.type.metadata,
         ),
       );
     }
@@ -324,22 +325,18 @@ class _ResourcesTabState extends State<ResourcesTab> {
       children: [
         for (var i = 0; i < visible.length; i++) ...[
           if (i > 0)
-            const Divider(
-              height: 1,
-              thickness: 1,
-              color: ScribeColors.separator,
-            ),
+            Divider(height: 1, thickness: 1, color: context.colors.separator),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: ScribeSpacing.panelPadding,
               vertical: 4,
             ),
             leading: CategoryMark(icon: visible[i].glyph),
-            title: Text(visible[i].name, style: ScribeType.title),
-            subtitle: Text(visible[i].subtitle, style: ScribeType.metadata),
-            trailing: const Icon(
+            title: Text(visible[i].name, style: context.type.title),
+            subtitle: Text(visible[i].subtitle, style: context.type.metadata),
+            trailing: Icon(
               Icons.chevron_right,
-              color: ScribeColors.tertiaryText,
+              color: context.colors.tertiaryText,
             ),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(

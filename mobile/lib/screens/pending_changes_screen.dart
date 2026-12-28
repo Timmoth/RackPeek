@@ -37,7 +37,7 @@ class PendingChangesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: ScribeColors.canvas,
+        backgroundColor: context.colors.canvas,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: const Text('Waiting to sync'),
@@ -51,7 +51,7 @@ class PendingChangesScreen extends StatelessWidget {
                   ? 'These changes are saved on this device and are sent to the '
                         'server in order.'
                   : 'Everything has reached the server.',
-              style: ScribeType.body,
+              style: context.type.body,
             ),
             if (store.hasPendingChanges)
               SurfacePanel(
@@ -68,13 +68,13 @@ class PendingChangesScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     change.describe(),
-                                    style: ScribeType.body,
+                                    style: context.type.body,
                                   ),
                                   if (change.error case final error?)
                                     Text(
                                       'Not accepted: $error',
-                                      style: ScribeType.metadata.copyWith(
-                                        color: ScribeColors.danger,
+                                      style: context.type.metadata.copyWith(
+                                        color: context.colors.danger,
                                       ),
                                     ),
                                 ],

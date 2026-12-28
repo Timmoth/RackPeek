@@ -246,12 +246,12 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     if (_serverStatus case final status?) {
       return Row(
         children: [
-          const Icon(Icons.check_circle, color: ScribeColors.success, size: 18),
+          Icon(Icons.check_circle, color: context.colors.success, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Server reachable · API v${status.apiVersion} · ${status.appVersion}',
-              style: const TextStyle(color: ScribeColors.success),
+              style: TextStyle(color: context.colors.success),
             ),
           ),
         ],
@@ -259,9 +259,13 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     }
 
     if (_statusUnavailable) {
-      return const Row(
+      return Row(
         children: [
-          Icon(Icons.info_outline, color: ScribeColors.secondaryText, size: 18),
+          Icon(
+            Icons.info_outline,
+            color: context.colors.secondaryText,
+            size: 18,
+          ),
           SizedBox(width: 8),
           Expanded(child: Text('Server reachable · API version unavailable')),
         ],
@@ -271,21 +275,21 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     if (_reachabilityError case final message?) {
       return Row(
         children: [
-          const Icon(Icons.error_outline, color: ScribeColors.danger, size: 18),
+          Icon(Icons.error_outline, color: context.colors.danger, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(color: ScribeColors.danger),
+              style: TextStyle(color: context.colors.danger),
             ),
           ),
         ],
       );
     }
 
-    return const Text(
+    return Text(
       'HTTPS is tried first; HTTP is used if TLS is unavailable.',
-      style: ScribeType.metadata,
+      style: context.type.metadata,
     );
   }
 
@@ -296,11 +300,11 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
         children: [
           const SizedBox(height: 32),
           const Center(child: Wordmark()),
-          const Text(
+          Text(
             'Your infrastructure, in your pocket. Connect to a RackPeek server '
             'or skip to build and manage a local inventory.',
             textAlign: TextAlign.center,
-            style: ScribeType.body,
+            style: context.type.body,
           ),
           SurfacePanel(
             child: Column(
