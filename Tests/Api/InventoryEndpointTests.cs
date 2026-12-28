@@ -1145,6 +1145,90 @@ public class InventoryEndpointTests(ITestOutputHelper output) : ApiTestBase(outp
     }
 
     [Fact]
+    public async Task Json_Replace_Without_Connections_Section_Keeps_Existing_Connections() {
+        HttpClient client = CreateClient(true);
+        await SeedConnectedServerAsync(client);
+
+        HttpResponseMessage response = await client.PostAsJsonAsync("/api/inventory", new {
+            mode = "Replace",
+            json = new {
+                version = 5,
+                resources = new[] { new { kind = "Server", name = "srv-json", notes = "updated" } }
+            }
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        ImportYamlResponse? result = await response.Content.ReadFromJsonAsync<ImportYamlResponse>();
+        Assert.Contains("srv-json", result!.Replaced);
+        Assert.Empty(result.ConnectionsRemoved);
+
+        using JsonDocument inventory = await GetInventoryAsync(client);
+        JsonElement connection = Assert.Single(
+            inventory.RootElement.GetProperty("connections").EnumerateArray());
+        Assert.Equal("srv-json", connection.GetProperty("a").GetProperty("resource").GetString());
+        Assert.Equal("sw-json", connection.GetProperty("b").GetProperty("resource").GetString());
+    }
+
+    [Fact]
+    public async Task Json_Replace_With_Empty_Connections_List_Clears_Existing_Connections() {
+        HttpClient client = CreateClient(true);
+        await SeedConnectedServerAsync(client);
+
+        HttpResponseMessage response = await client.PostAsJsonAsync("/api/inventory", new {
+            mode = "Replace",
+            json = new {
+                version = 5,
+                resources = new[] { new { kind = "Server", name = "srv-json", notes = "updated" } },
+                connections = Array.Empty<object>()
+            }
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        ImportYamlResponse? result = await response.Content.ReadFromJsonAsync<ImportYamlResponse>();
+        Assert.Equal("srv-json[0.0] <-> sw-json[0.0]", Assert.Single(result!.ConnectionsRemoved));
+
+        using JsonDocument inventory = await GetInventoryAsync(client);
+        Assert.False(
+            inventory.RootElement.TryGetProperty("connections", out JsonElement connections)
+            && connections.GetArrayLength() > 0);
+    }
+
+    private static async Task SeedConnectedServerAsync(HttpClient client) {
+        var yaml = """
+            version: 5
+            resources:
+              - kind: Switch
+                name: sw-json
+                ports:
+                  - type: rj45
+                    speed: 1
+                    count: 8
+              - kind: Server
+                name: srv-json
+                ports:
+                  - type: rj45
+                    speed: 1
+                    count: 1
+            connections:
+              - a:
+                  resource: srv-json
+                  portGroup: 0
+                  portIndex: 0
+                b:
+                  resource: sw-json
+                  portGroup: 0
+                  portIndex: 0
+            """;
+
+        HttpResponseMessage seed = await client.PostAsJsonAsync("/api/inventory", new { yaml });
+        Assert.Equal(HttpStatusCode.OK, seed.StatusCode);
+    }
+
+    private static async Task<JsonDocument> GetInventoryAsync(HttpClient client) =>
+        await JsonDocument.ParseAsync(
+            await (await client.GetAsync("/api/inventory")).Content.ReadAsStreamAsync());
+
+    [Fact]
     public async Task Merge_Other_Hardware_Persists() {
         HttpClient client = CreateClient(true);
 

@@ -558,6 +558,9 @@ public sealed class YamlResourceCollection(
     }
 
     private async Task SaveRootAsync(YamlRoot? root) {
+        if (root != null)
+            root.Connections ??= [];
+
         var contents = SerializeRootAsync(root);
         await fileStore.WriteAllTextAsync(filePath, contents);
         resourceCollection.Fingerprint = Fingerprint(contents);
@@ -579,9 +582,12 @@ public sealed class YamlResourceCollection(
 
         var payload = new OrderedDictionary {
             ["version"] = root.Version,
-            ["resources"] = (root.Resources ?? new List<Resource>()).Select(SerializeResource).ToList(),
-            ["connections"] = root.Connections ?? new List<Connection>()
+            ["resources"] = (root.Resources ?? new List<Resource>()).Select(SerializeResource).ToList()
         };
+
+        // An absent section means "leave connections alone" to an import, an empty one "clear them".
+        if (root.Connections != null)
+            payload["connections"] = root.Connections;
 
         return serializer.Serialize(payload);
     }
