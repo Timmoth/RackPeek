@@ -13,6 +13,8 @@ using RackPeek.Domain.Resources.Servers;
 using RackPeek.Domain.Resources.Services;
 using RackPeek.Domain.Resources.Switches;
 using RackPeek.Domain.Resources.OtherHardware;
+using RackPeek.Domain.Resources.PatchPanels;
+using RackPeek.Domain.Resources.Racks;
 using RackPeek.Domain.Resources.SystemResources;
 using RackPeek.Domain.Resources.UpsUnits;
 
@@ -194,6 +196,12 @@ internal static class ResourcePolymorphismResolver {
 
                 typeInfo.PolymorphismOptions.DerivedTypes.Add(
                     new JsonDerivedType(typeof(Service), Service.KindLabel));
+
+                typeInfo.PolymorphismOptions.DerivedTypes.Add(
+                    new JsonDerivedType(typeof(PatchPanel), PatchPanel.KindLabel));
+
+                typeInfo.PolymorphismOptions.DerivedTypes.Add(
+                    new JsonDerivedType(typeof(Rack), Rack.KindLabel));
             }
         });
 

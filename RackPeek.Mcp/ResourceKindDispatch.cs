@@ -7,6 +7,8 @@ using RackPeek.Domain.Resources.Desktops;
 using RackPeek.Domain.Resources.Firewalls;
 using RackPeek.Domain.Resources.Laptops;
 using RackPeek.Domain.Resources.OtherHardware;
+using RackPeek.Domain.Resources.PatchPanels;
+using RackPeek.Domain.Resources.Racks;
 using RackPeek.Domain.Resources.Routers;
 using RackPeek.Domain.Resources.Servers;
 using RackPeek.Domain.Resources.Services;
@@ -44,6 +46,8 @@ internal static class ResourceKindDispatch {
             "other" => Run<Other>(),
             "system" => Run<SystemResource>(),
             "service" => Run<Service>(),
+            "patchpanel" => Run<PatchPanel>(),
+            "rack" => Run<Rack>(),
             _ => throw new NotFoundException($"Resource kind '{kind}' cannot be cloned.")
         });
 
