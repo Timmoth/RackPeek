@@ -73,7 +73,10 @@ class PartsPanel extends StatelessWidget {
                       ),
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(describe(parts[i]), style: ScribeType.body),
+                        child: Text(
+                          describe(parts[i]),
+                          style: context.type.body,
+                        ),
                       ),
                     ),
                   ),
@@ -81,13 +84,13 @@ class PartsPanel extends StatelessWidget {
                 IconButton(
                   tooltip: 'Edit $partName ${i + 1}',
                   icon: const Icon(Icons.edit_outlined),
-                  color: ScribeColors.accentText,
+                  color: context.colors.accentText,
                   onPressed: () => _edit(context, i),
                 ),
                 IconButton(
                   tooltip: 'Remove $partName ${i + 1}',
                   icon: const Icon(Icons.close),
-                  color: ScribeColors.tertiaryText,
+                  color: context.colors.tertiaryText,
                   onPressed: () => onChanged(List.of(parts)..removeAt(i)),
                 ),
               ],

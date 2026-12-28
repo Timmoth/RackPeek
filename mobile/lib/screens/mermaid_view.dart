@@ -92,11 +92,11 @@ class _MermaidViewState extends State<MermaidView> {
   @override
   Widget build(BuildContext context) {
     if (_failed) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(ScribeSpacing.screenMargin),
         child: Text(
           'This diagram could not be drawn. You can still share it as Mermaid.',
-          style: ScribeType.body,
+          style: context.type.body,
         ),
       );
     }

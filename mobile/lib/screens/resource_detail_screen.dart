@@ -50,7 +50,7 @@ class ResourceDetailScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: ScribeColors.canvas,
+            backgroundColor: context.colors.canvas,
             elevation: 0,
             scrolledUnderElevation: 0,
             title: Text(resource.name),
@@ -87,8 +87,8 @@ class ResourceDetailScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(resource.name, style: ScribeType.hero),
-                          Text(resource.kind, style: ScribeType.metadata),
+                          Text(resource.name, style: context.type.hero),
+                          Text(resource.kind, style: context.type.metadata),
                         ],
                       ),
                     ),
@@ -102,10 +102,7 @@ class ResourceDetailScreen extends StatelessWidget {
                         const SectionLabel('Details'),
                         const SizedBox(height: ScribeSpacing.relatedGap),
                         if (facts.isEmpty)
-                          const Text(
-                            'No details yet.',
-                            style: ScribeType.metadata,
-                          )
+                          Text('No details yet.', style: context.type.metadata)
                         else
                           Wrap(
                             spacing: 8,
@@ -148,13 +145,13 @@ class ResourceDetailScreen extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   connection.describe(),
-                                  style: ScribeType.body,
+                                  style: context.type.body,
                                 ),
                               ),
                               IconButton(
                                 tooltip: 'Remove ${connection.describe()}',
                                 icon: const Icon(Icons.close),
-                                color: ScribeColors.tertiaryText,
+                                color: context.colors.tertiaryText,
                                 onPressed: () =>
                                     _disconnect(context, connection),
                               ),
@@ -333,7 +330,8 @@ class ResourceDetailScreen extends StatelessWidget {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: ScribeColors.danger,
+                backgroundColor: context.colors.dangerFill,
+                foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
               child: Text(action),
@@ -410,16 +408,16 @@ class ResourceDetailScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       CupertinoIcons.link,
                       size: 16,
-                      color: ScribeColors.accentText,
+                      color: context.colors.accentText,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       linkName,
-                      style: ScribeType.body.copyWith(
-                        color: ScribeColors.accentText,
+                      style: context.type.body.copyWith(
+                        color: context.colors.accentText,
                       ),
                     ),
                   ],

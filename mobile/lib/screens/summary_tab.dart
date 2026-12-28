@@ -42,8 +42,9 @@ class SummaryTab extends StatelessWidget {
         horizontalPadding: 14,
         sectionGap: 12,
         children: [
-          const Text('Infrastructure', style: ScribeType.hero),
+          Text('Infrastructure', style: context.type.hero),
           _countPanel(
+            context,
             'Hardware',
             hardware,
             'totalHardware',
@@ -53,6 +54,7 @@ class SummaryTab extends StatelessWidget {
                 ResourceFilter(kind: resourceKindForSummary(kind)),
           ),
           _countPanel(
+            context,
             'Systems',
             systems,
             'totalSystems',
@@ -66,7 +68,7 @@ class SummaryTab extends StatelessWidget {
             systems['systemsByOs'] as Map<String, dynamic>? ?? {},
             (os) => ResourceFilter(kind: 'System', systemOs: os),
           ),
-          _servicesPanel(services),
+          _servicesPanel(context, services),
           ScribeAction(
             label: 'View subnets',
             secondary: true,
@@ -90,6 +92,7 @@ class SummaryTab extends StatelessWidget {
   }
 
   Widget _countPanel(
+    BuildContext context,
     String title,
     Map<String, dynamic> section,
     String totalKey,
@@ -117,10 +120,10 @@ class SummaryTab extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('$total', style: ScribeType.section),
+                  Text('$total', style: context.type.section),
                   Row(
                     children: [
-                      Text('$total total', style: ScribeType.metadata),
+                      Text('$total total', style: context.type.metadata),
                       const SizedBox(width: 4),
                       const Icon(Icons.chevron_right, size: 18),
                     ],
@@ -180,7 +183,7 @@ class SummaryTab extends StatelessWidget {
     );
   }
 
-  Widget _servicesPanel(Map<String, dynamic> services) {
+  Widget _servicesPanel(BuildContext context, Map<String, dynamic> services) {
     final total = services['totalServices'] as int? ?? 0;
     final totalIpAddresses = services['totalIpAddresses'] as int? ?? 0;
     return SurfacePanel(
@@ -189,18 +192,26 @@ class SummaryTab extends StatelessWidget {
         children: [
           Expanded(
             child: _serviceCount(
+              context,
               total,
               'services',
               const ResourceFilter(kind: 'Service'),
             ),
           ),
-          Expanded(child: _serviceCount(totalIpAddresses, 'IP addresses')),
+          Expanded(
+            child: _serviceCount(context, totalIpAddresses, 'IP addresses'),
+          ),
         ],
       ),
     );
   }
 
-  Widget _serviceCount(int count, String label, [ResourceFilter? filter]) {
+  Widget _serviceCount(
+    BuildContext context,
+    int count,
+    String label, [
+    ResourceFilter? filter,
+  ]) {
     return InkWell(
       borderRadius: BorderRadius.circular(ScribeSpacing.controlRadius),
       onTap: filter == null ? null : () => onOpenResources(filter),
@@ -211,8 +222,8 @@ class SummaryTab extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$count', style: ScribeType.section),
-                Text(label, style: ScribeType.metadata),
+                Text('$count', style: context.type.section),
+                Text(label, style: context.type.metadata),
               ],
             ),
             const SizedBox(width: 4),

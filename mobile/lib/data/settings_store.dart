@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart' show ThemeMode, ValueNotifier;
+
 import 'key_value_storage.dart';
 
 /// Server connection details and offline inventory are kept in the device
@@ -14,6 +16,19 @@ class SettingsStore {
   static const _apiKeyKey = 'serverApiKey';
   static const _localModeKey = 'localMode';
   static const _inventoryKey = 'offlineInventoryState';
+  static const _appearanceKey = 'appearance';
+
+  final appearance = ValueNotifier(ThemeMode.system);
+
+  Future<void> loadAppearance() async {
+    final saved = await _storage.read(_appearanceKey);
+    appearance.value = ThemeMode.values.asNameMap()[saved] ?? ThemeMode.system;
+  }
+
+  Future<void> setAppearance(ThemeMode mode) async {
+    appearance.value = mode;
+    await _storage.write(_appearanceKey, mode.name);
+  }
 
   Future<({String baseUrl, String apiKey})?> load() async {
     final baseUrl = await _storage.read(_baseUrlKey);
