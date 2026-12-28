@@ -76,6 +76,26 @@ public class SystemDiscoveryTests {
     }
 
     [Fact]
+    public void Zfs_volumes_and_emmc_boot_areas_are_not_counted_as_disks() {
+        // zdN is a ZFS volume (a Proxmox VM disk, say) carved out of the pool's disks;
+        // boot0, boot1 and rpmb are reserved areas of the eMMC chip itself.
+        RawSystemSnapshot snapshot = LinuxSnapshot() with {
+            BlockDevices = [
+                new BlockDeviceFact("mmcblk0", 31_268_536_320, false),
+                new BlockDeviceFact("mmcblk0boot0", 4_194_304, false),
+                new BlockDeviceFact("mmcblk0boot1", 4_194_304, false),
+                new BlockDeviceFact("mmcblk0rpmb", 4_194_304, false),
+                new BlockDeviceFact("zd0", 34_359_738_368, false),
+                new BlockDeviceFact("zd16", 107_374_182_400, false)
+            ]
+        };
+
+        DriveFact drive = Assert.Single(SystemFactsParser.Parse(snapshot).Drives);
+        Assert.Equal("sdcard", drive.Type);
+        Assert.Equal(29, drive.SizeGb);
+    }
+
+    [Fact]
     public void Routable_interface_wins_over_loopback_and_docker_bridge() =>
         Assert.Equal("192.168.1.20", SystemFactsParser.Parse(LinuxSnapshot()).Ip);
 
