@@ -40,8 +40,7 @@ public class UpsertInventoryUseCase(
 
         if (!string.IsNullOrWhiteSpace(request.Yaml)) {
             yamlInput = request.Yaml!;
-            incomingRoot = await migrationService.DeserializeAsync(yamlInput)
-                           ?? throw new ValidationException("Invalid YAML structure.");
+            incomingRoot = await migrationService.DeserializeAsync(yamlInput);
         }
         else {
             if (request.Json is not JsonElement element)

@@ -74,6 +74,44 @@ public class CorruptConfigTests(TempYamlCliFixture fs, ITestOutputHelper outputH
         Assert.DoesNotContain("Hardware (0)", output);
     }
 
+    [Theory]
+    [InlineData("version: 3\nresources:\n- kind: Server\n  name: srv-a\n- kind: Se\n",
+        "Resource 2 has the unknown kind 'Se'.")]
+    [InlineData("version: 5\nresources:\n- name: srv-a\n",
+        "Resource 1 ('srv-a') has no kind.")]
+    [InlineData("version: 5\nresources:\n- kind: Server\n  name: srv-a\n  colour: red\n",
+        "Property 'colour' not found")]
+    [InlineData("version: 5\nresources:\n- kind: Server\n  name: [srv-a\n",
+        "Line 5 is not valid YAML")]
+    public async Task a_config_that_cannot_be_read_says_why(string config, string reason) {
+        foreach (var file in Directory.GetFiles(fs.Root))
+            File.Delete(file);
+        await File.WriteAllTextAsync(ConfigPath, config);
+
+        var output = await ExecuteAsync("summary");
+
+        Assert.Contains(reason, string.Join(' ', output.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+        Assert.Equal(config, await File.ReadAllTextAsync(ConfigPath));
+        // There was no migration, so there is nothing to back up.
+        Assert.Equal([ConfigPath], Directory.GetFiles(fs.Root));
+    }
+
+    [Fact]
+    public async Task every_migrated_config_keeps_its_own_backup() {
+        var originals = Enumerable.Range(0, 5)
+            .Select(i => $"version: 4\nresources:\n- kind: Server\n  name: backup-{i}\n")
+            .ToList();
+
+        foreach (var original in originals) {
+            await File.WriteAllTextAsync(ConfigPath, original);
+            await ExecuteAsync("summary");
+        }
+
+        var backups = await Task.WhenAll(
+            Directory.GetFiles(fs.Root, "config.yaml.bak.*").Select(path => File.ReadAllTextAsync(path)));
+        Assert.Empty(originals.Except(backups));
+    }
+
     [Fact]
     public async Task a_damaged_config_is_never_overwritten_by_a_later_write() {
         // The data-loss path: read the damaged file, then try to write. The write

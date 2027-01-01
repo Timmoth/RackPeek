@@ -321,12 +321,8 @@ public sealed class YamlResourceCollection(
         try {
             root = await migrationService.DeserializeAsync(
                 yaml,
-                async originalYaml => await BackupOriginalAsync(originalYaml),
-                async migratedRoot => {
-                    if (migratedRoot.Version > 0)
-                        await SaveRootAsync(migratedRoot);
-                }
-            );
+                BackupOriginalAsync,
+                SaveRootAsync);
         }
         catch (Exception ex) when (ex is not ConfigLoadException
                                        and not IOException
@@ -339,19 +335,6 @@ public sealed class YamlResourceCollection(
                 "Fix or restore the file (recent schema migrations leave .bak copies " +
                 "beside it); nothing has been changed.",
                 ex);
-
-            throw resourceCollection.LoadFailure;
-        }
-
-        // A RackPeek document always carries a schema version. Its absence means the
-        // file was cut before the version line was written, or is not a RackPeek
-        // config at all — either way the parse "succeeding" with an empty document is
-        // not evidence of an empty inventory.
-        if (!string.IsNullOrWhiteSpace(yaml) && root.Version <= 0) {
-            resourceCollection.LoadFailure = new ConfigLoadException(
-                $"The config at {filePath} is missing its schema version, so it is " +
-                "incomplete or not a RackPeek config. Fix or restore the file; " +
-                "nothing has been changed.");
 
             throw resourceCollection.LoadFailure;
         }
@@ -553,7 +536,7 @@ public sealed class YamlResourceCollection(
 
     private async Task BackupOriginalAsync(string originalYaml) {
         // Timestamped backup for safe rollback
-        var backupPath = $"{filePath}.bak.{DateTime.UtcNow:yyyyMMddHHmmss}";
+        var backupPath = $"{filePath}.bak.{DateTime.UtcNow:yyyyMMddHHmmssfff}";
         await fileStore.WriteAllTextAsync(backupPath, originalYaml);
     }
 
