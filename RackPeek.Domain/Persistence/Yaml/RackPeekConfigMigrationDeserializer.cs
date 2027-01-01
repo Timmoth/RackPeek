@@ -12,6 +12,7 @@ using RackPeek.Domain.Resources.Switches;
 using RackPeek.Domain.Resources.SystemResources;
 using RackPeek.Domain.Resources.OtherHardware;
 using RackPeek.Domain.Resources.UpsUnits;
+using YamlDotNet.Core;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -29,6 +30,22 @@ public class RackPeekConfigMigrationDeserializer : YamlMigrationDeserializer<Yam
             AddServiceEndpointsV5
         };
 
+    private static readonly Dictionary<string, Type> _resourceTypes = new() {
+        { Server.KindLabel, typeof(Server) },
+        { Switch.KindLabel, typeof(Switch) },
+        { Firewall.KindLabel, typeof(Firewall) },
+        { Router.KindLabel, typeof(Router) },
+        { Desktop.KindLabel, typeof(Desktop) },
+        { Laptop.KindLabel, typeof(Laptop) },
+        { AccessPoint.KindLabel, typeof(AccessPoint) },
+        { Ups.KindLabel, typeof(Ups) },
+        { Other.KindLabel, typeof(Other) },
+        { SystemResource.KindLabel, typeof(SystemResource) },
+        { Service.KindLabel, typeof(Service) }
+    };
+
+    private readonly IServiceProvider _serviceProvider;
+
     public RackPeekConfigMigrationDeserializer(IServiceProvider serviceProvider,
         ILogger<YamlMigrationDeserializer<YamlRoot>> logger) :
         base(serviceProvider, logger,
@@ -39,20 +56,7 @@ public class RackPeekConfigMigrationDeserializer : YamlMigrationDeserializer<Yam
                 .WithTypeConverter(new StorageSizeYamlConverter())
                 .WithTypeConverter(new NotesStringYamlConverter())
                 .WithTypeDiscriminatingNodeDeserializer(options => {
-                    options.AddKeyValueTypeDiscriminator<Resource>("kind", new Dictionary<string, Type>
-                    {
-                        { Server.KindLabel, typeof(Server) },
-                        { Switch.KindLabel, typeof(Switch) },
-                        { Firewall.KindLabel, typeof(Firewall) },
-                        { Router.KindLabel, typeof(Router) },
-                        { Desktop.KindLabel, typeof(Desktop) },
-                        { Laptop.KindLabel, typeof(Laptop) },
-                        { AccessPoint.KindLabel, typeof(AccessPoint) },
-                        { Ups.KindLabel, typeof(Ups) },
-                        { Other.KindLabel, typeof(Other) },
-                        { SystemResource.KindLabel, typeof(SystemResource) },
-                        { Service.KindLabel, typeof(Service) }
-                    });
+                    options.AddKeyValueTypeDiscriminator<Resource>("kind", _resourceTypes);
                 }),
             new SerializerBuilder()
                 .WithNamingConvention(CamelCaseNamingConvention.Instance)
@@ -62,6 +66,56 @@ public class RackPeekConfigMigrationDeserializer : YamlMigrationDeserializer<Yam
                     DefaultValuesHandling.OmitNull |
                     DefaultValuesHandling.OmitEmptyCollections
                 )) {
+        _serviceProvider = serviceProvider;
+    }
+
+    /// <summary>
+    ///     Migrates and reads a document, and throws when it cannot be read. The
+    ///     inherited Deserialize logs the reason and returns null instead, which
+    ///     callers cannot tell apart from an empty document.
+    /// </summary>
+    public async Task<YamlRoot> ReadAsync(string yaml) {
+        Dictionary<object, object> document;
+
+        try {
+            document = new DeserializerBuilder().Build().Deserialize<Dictionary<object, object>>(yaml) ?? [];
+        }
+        catch (YamlException ex) {
+            throw new InvalidDataException(
+                $"Line {ex.Start.Line} is not valid YAML: {ex.GetBaseException().Message}", ex);
+        }
+
+        for (var i = Math.Max(0, GetSchemaVersion(yaml)); i < AppSchemaVersion; i++)
+            await Migrations[i](_serviceProvider, document);
+
+        document["version"] = AppSchemaVersion;
+        CheckKinds(document);
+
+        try {
+            return ConvertTo(document);
+        }
+        catch (YamlException ex) {
+            // The position in this exception belongs to the migrated document.
+            throw new InvalidDataException(ex.GetBaseException().Message, ex);
+        }
+    }
+
+    private static void CheckKinds(Dictionary<object, object> document) {
+        if (document.GetValueOrDefault("resources") is not List<object> resources)
+            return;
+
+        for (var i = 0; i < resources.Count; i++) {
+            var resource = resources[i] as Dictionary<object, object>;
+            var kind = resource?.GetValueOrDefault("kind") as string;
+
+            if (kind != null && _resourceTypes.ContainsKey(kind))
+                continue;
+
+            var name = resource?.GetValueOrDefault("name") is string value ? $" ('{value}')" : "";
+            throw new InvalidDataException(
+                $"Resource {i + 1}{name} has {(kind == null ? "no kind" : $"the unknown kind '{kind}'")}. " +
+                $"Known kinds: {string.Join(", ", _resourceTypes.Keys)}.");
+        }
     }
 
     #region Migrations

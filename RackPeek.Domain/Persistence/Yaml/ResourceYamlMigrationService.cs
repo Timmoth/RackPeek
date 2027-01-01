@@ -26,21 +26,16 @@ public sealed class ResourceYamlMigrationService(
             throw new InvalidOperationException(
                 $"Config schema version {version} is newer than this application supports ({_currentSchemaVersion}).");
 
-        YamlRoot? root;
+        YamlRoot root = await deserializer.ReadAsync(yaml);
 
         if (version < _currentSchemaVersion) {
             if (preMigrationAction != null)
                 await preMigrationAction(yaml);
 
-            root = await deserializer.Deserialize(yaml) ?? new YamlRoot();
-
             if (postMigrationAction != null)
                 await postMigrationAction(root);
         }
-        else {
-            root = await deserializer.Deserialize(yaml);
-        }
 
-        return root ?? new YamlRoot();
+        return root;
     }
 }

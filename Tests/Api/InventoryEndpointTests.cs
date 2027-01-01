@@ -51,6 +51,19 @@ public class InventoryEndpointTests(ITestOutputHelper output) : ApiTestBase(outp
         """;
 
     [Fact]
+    public async Task An_Import_That_Cannot_Be_Read_Says_Why() {
+        HttpClient client = CreateClient(true);
+
+        HttpResponseMessage response = await client.PostAsJsonAsync("/api/inventory", new {
+            yaml = "version: 5\nresources:\n- kind: Sever\n  name: srv-a\n"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("Resource 1 ('srv-a') has the unknown kind 'Sever'.",
+            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error").GetString());
+    }
+
+    [Fact]
     public async Task Invalid_Import_Does_Not_Change_Stored_Discovery_Names_Or_References() {
         HttpClient client = CreateClient(true);
         (var id, var placeholder, var servicePlaceholder) = CreatePlaceholderNames();
