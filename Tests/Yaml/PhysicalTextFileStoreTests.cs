@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using RackPeek.Domain.Persistence.Yaml;
 
 namespace Tests.Yaml;
@@ -127,5 +128,75 @@ public class PhysicalTextFileStoreTests : IDisposable {
         // The unrelated config is untouched, and no temp debris was left anywhere.
         Assert.Equal("version: 4\nresources: []\n", await _store.ReadAllTextAsync(path));
         Assert.DoesNotContain(Directory.GetFiles(_dir), f => f.Contains(".tmp-", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("version: 4\n")]
+    [InlineData("version: 4\nresources:\n- kind: Server\n  name: a-longer-name-than-before\n")]
+    public async Task a_file_that_cannot_be_replaced_is_overwritten(string contents) {
+        // Stands in for a single-file bind mount, where a rename fails but a write works.
+        var path = Path_("config.yaml");
+        await _store.WriteAllTextAsync(path, "version: 4\nresources:\n- kind: Server\n");
+
+        using (PreventReplacing(path))
+            await _store.WriteAllTextAsync(path, contents);
+
+        Assert.Equal(contents, await _store.ReadAllTextAsync(path));
+        Assert.Equal([path], Directory.GetFiles(_dir));
+    }
+
+    [Fact]
+    public async Task writing_through_a_symbolic_link_keeps_the_link() {
+        if (OperatingSystem.IsWindows())
+            return; // creating one needs a privilege that most accounts lack
+
+        var target = Path_("inventory.yaml");
+        var path = Path_("config.yaml");
+        await _store.WriteAllTextAsync(target, "version: 4\n");
+        File.CreateSymbolicLink(path, "inventory.yaml");
+
+        await _store.WriteAllTextAsync(path, "version: 5\n");
+
+        Assert.Equal("inventory.yaml", new FileInfo(path).LinkTarget);
+        Assert.Equal("version: 5\n", await File.ReadAllTextAsync(target));
+    }
+
+    [Theory]
+    [InlineData(UnixFileMode.UserRead | UnixFileMode.UserWrite)]
+    [InlineData(UnixFileMode.UserRead | UnixFileMode.UserWrite |
+                UnixFileMode.GroupRead | UnixFileMode.GroupWrite)]
+    public async Task overwriting_keeps_the_file_mode(UnixFileMode mode) {
+        if (OperatingSystem.IsWindows())
+            return;
+
+        var path = Path_("config.yaml");
+        await _store.WriteAllTextAsync(path, "version: 4\n");
+        File.SetUnixFileMode(path, mode);
+
+        await _store.WriteAllTextAsync(path, "version: 5\n");
+
+        Assert.Equal(mode, File.GetUnixFileMode(path));
+    }
+
+    private static IDisposable PreventReplacing(string path) {
+        // Windows refuses to replace a file that is open without delete sharing.
+        if (OperatingSystem.IsWindows())
+            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+        return new ReadOnlyDirectory(Path.GetDirectoryName(path)!);
+    }
+
+    [UnsupportedOSPlatform("windows")]
+    private sealed class ReadOnlyDirectory : IDisposable {
+        private readonly string _path;
+        private readonly UnixFileMode _mode;
+
+        public ReadOnlyDirectory(string path) {
+            _path = path;
+            _mode = File.GetUnixFileMode(path);
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        }
+
+        public void Dispose() => File.SetUnixFileMode(_path, _mode);
     }
 }
